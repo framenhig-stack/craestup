@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import pucpCatalog from "../data/pucpCatalog.json";
+import { ALL_ELECTIVE_GROUPS, ELECTIVE_GROUPS, electiveGroupOf } from "../data/electiveGroups.js";
 import { ALL_CURRICULA, ALL_CYCLES, CATALOG_CYCLES, filterCatalog } from "../utils/catalog.js";
 
 const creditsFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
@@ -31,6 +32,24 @@ const unknownCurriculum = {
   label: "Sin dato",
   ariaLabel: "malla sin dato",
   style: "border-slate-200 bg-slate-50 text-slate-700",
+};
+
+const electiveGroupBadges = {
+  eh1: {
+    label: "EH1",
+    ariaLabel: "electivo de humanidades 1",
+    style: "border-violet-200 bg-violet-50 text-violet-900",
+  },
+  eh2: {
+    label: "EH2",
+    ariaLabel: "electivo de humanidades 2",
+    style: "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-900",
+  },
+  religion: {
+    label: "Religión",
+    ariaLabel: "electivo de religión",
+    style: "border-orange-200 bg-orange-50 text-orange-900",
+  },
 };
 
 const curriculumOptions = [
@@ -75,6 +94,7 @@ function FilterPills({ legend, options, value, onChange, controls }) {
 
 export default function CourseCatalogPicker({ onSelect, onManual, onClose }) {
   const [curriculum, setCurriculum] = useState(ALL_CURRICULA);
+  const [group, setGroup] = useState(ALL_ELECTIVE_GROUPS);
   const [cycle, setCycle] = useState(ALL_CYCLES);
   const [query, setQuery] = useState("");
   const searchRef = useRef(null);
@@ -88,13 +108,15 @@ export default function CourseCatalogPicker({ onSelect, onManual, onClose }) {
     searchRef.current?.focus();
   }, []);
 
-  const results = filterCatalog(pucpCatalog, { curriculum, cycle, query });
+  const results = filterCatalog(pucpCatalog, { curriculum, group, cycle, query });
   const hasQuery = query.trim() !== "";
   const curriculumScope = curriculum === "nueva"
     ? " de la nueva malla"
     : curriculum === "antigua" ? " de la antigua malla" : "";
+  const groupLabel = ELECTIVE_GROUPS.find(option => option.value === group)?.fullLabel;
   const countLabel = `${results.length} ${results.length === 1 ? "curso" : "cursos"}`
     + curriculumScope
+    + (groupLabel ? ` de ${groupLabel}` : "")
     + (cycle === ALL_CYCLES ? "" : ` en el ciclo ${cycle}`)
     + (hasQuery ? " para tu búsqueda" : "");
 
@@ -107,6 +129,7 @@ export default function CourseCatalogPicker({ onSelect, onManual, onClose }) {
 
   function clearFilters() {
     setCurriculum(ALL_CURRICULA);
+    setGroup(ALL_ELECTIVE_GROUPS);
     setCycle(ALL_CYCLES);
     setQuery("");
     searchRef.current?.focus();
@@ -138,6 +161,17 @@ export default function CourseCatalogPicker({ onSelect, onManual, onClose }) {
         onChange={setCurriculum}
         controls={resultsId}
       />
+
+      <FilterPills
+        legend="Grupo de electivos"
+        options={ELECTIVE_GROUPS}
+        value={group}
+        onChange={setGroup}
+        controls={resultsId}
+      />
+      <p className="mt-1.5 text-xs text-slate-600">
+        EH1 y EH2 son los electivos de humanidades 1 y 2; «Religión» reúne los electivos de teología y religión.
+      </p>
 
       <FilterPills
         legend="Filtrar por ciclo"
@@ -180,12 +214,14 @@ export default function CourseCatalogPicker({ onSelect, onManual, onClose }) {
           {results.map(course => {
             const creditsLabel = `${creditsFormat.format(course.credits)} créditos`;
             const badge = curriculumBadges[course.curriculum] ?? unknownCurriculum;
+            const electiveGroup = electiveGroupOf(course.code);
+            const groupBadge = electiveGroupBadges[electiveGroup];
             return (
               <li key={course.code}>
                 <button
                   type="button"
                   onClick={() => onSelect(course)}
-                  aria-label={`Añadir ${course.name}, código ${course.code}, ciclo ${course.cycle}, ${badge.ariaLabel}, ${creditsLabel}`}
+                  aria-label={`Añadir ${course.name}, código ${course.code}, ciclo ${course.cycle}, ${badge.ariaLabel}${groupBadge ? `, ${groupBadge.ariaLabel}` : ""}, ${creditsLabel}`}
                   className={optionStyle}
                 >
                   <span className="min-w-0">
@@ -198,6 +234,11 @@ export default function CourseCatalogPicker({ onSelect, onManual, onClose }) {
                       <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-semibold ${badge.style}`}>
                         {badge.label}
                       </span>
+                      {groupBadge && (
+                        <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-semibold ${groupBadge.style}`}>
+                          {groupBadge.label}
+                        </span>
+                      )}
                     </span>
                   </span>
                   <span className="shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-slate-800">
@@ -213,7 +254,7 @@ export default function CourseCatalogPicker({ onSelect, onManual, onClose }) {
         <div id={resultsId} className="mt-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center">
           <p className="text-sm font-medium text-slate-900">No encontramos cursos con esos filtros.</p>
           <p className="mt-1 text-sm text-slate-600">
-            Prueba con otra malla, ciclo o término de búsqueda, o añádelo manualmente.
+            Prueba con otra malla, grupo de electivos, ciclo o término de búsqueda, o añádelo manualmente.
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <button type="button" onClick={clearFilters} className={secondaryButton}>Limpiar filtros</button>
