@@ -1,4 +1,5 @@
 import { APP_VIEWS, navigateFromFooter } from "../utils/navigation.js";
+import BrandLogo from "./BrandLogo.jsx";
 
 const footerLinks = [
   { view: APP_VIEWS.feedback, label: "Comentarios y sugerencias" },
@@ -11,6 +12,7 @@ export default function Footer({ currentView = APP_VIEWS.calculator, onNavigate 
   return (
     <footer className="mx-auto mt-8 max-w-6xl border-t border-slate-200 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
+        <BrandLogo size={28} showWordmark={true} className="text-sm font-semibold" />
         <p className="text-xs leading-5 text-slate-600 sm:text-sm">
           Herramienta estudiantil no oficial de la PUCP. Tus notas se calculan y guardan solo en tu navegador; solo medimos uso anónimo de la app (sin notas ni datos personales).
         </p>
