@@ -47,8 +47,8 @@ export default function FeedbackView({ onBack }) {
     try {
       const response = await fetch(endpoint, {
         method: "POST",
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        credentials: "omit",
         body: JSON.stringify({
           category,
           message: message.trim(),
@@ -57,12 +57,14 @@ export default function FeedbackView({ onBack }) {
         }),
       });
 
-      const result = await response.json();
-      if (!response.ok || result?.ok === false) throw new Error("feedback_request_failed");
-      setStatus("success");
-      setMessage("");
-      setContact("");
-      setMessageTouched(false);
+      if (response.type === "opaque" || response.ok) {
+        setStatus("success");
+        setMessage("");
+        setContact("");
+        setMessageTouched(false);
+      } else {
+        setStatus("idle");
+      }
     } catch {
       setStatus("error");
       setFormError("No se pudo enviar el comentario. Revisa tu conexión e inténtalo nuevamente.");
