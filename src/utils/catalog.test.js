@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import pucpCatalog from "../data/pucpCatalog.json";
+import { ALL_ELECTIVE_GROUPS, ELECTIVE_GROUPS, electiveGroupOf } from "../data/electiveGroups.js";
 import { ALL_CURRICULA, ALL_CYCLES, CATALOG_CYCLES, filterCatalog, normalizeCatalogText } from "./catalog.js";
 
 const sample = [
@@ -79,7 +80,7 @@ describe("catálogo de cursos", () => {
   it("todo el catálogo real conserva sus campos y tiene un curriculum válido", () => {
     const expectedKeys = ["code", "credits", "curriculum", "cycle", "name"];
 
-    expect(pucpCatalog).toHaveLength(86);
+    expect(pucpCatalog).toHaveLength(105);
     for (const course of pucpCatalog) {
       expect(Object.keys(course).sort()).toEqual(expectedKeys);
       expect(typeof course.code).toBe("string");
@@ -97,7 +98,7 @@ describe("catálogo de cursos", () => {
       CATALOG_CYCLES.map(cycle => [cycle, filterCatalog(pucpCatalog, { cycle }).length]),
     );
 
-    expect(cycleCounts).toEqual({ 1: 14, 2: 21, 3: 25, 4: 26 });
+    expect(cycleCounts).toEqual({ 1: 14, 2: 27, 3: 32, 4: 32 });
     expect(codesOf(filterCatalog(pucpCatalog, { query: "etica y ciudadania" }))).toEqual(["1HUM02"]);
   });
 
@@ -106,11 +107,106 @@ describe("catálogo de cursos", () => {
     const nueva = filterCatalog(pucpCatalog, { curriculum: "nueva" });
     const antigua = filterCatalog(pucpCatalog, { curriculum: "antigua" });
 
-    expect(codesOf(all)).toHaveLength(86);
-    expect(new Set(codesOf(all)).size).toBe(86);
+    expect(codesOf(all)).toHaveLength(105);
+    expect(new Set(codesOf(all)).size).toBe(105);
     expect(codesOf(nueva)).toHaveLength(48);
-    expect(codesOf(antigua)).toHaveLength(38);
+    expect(codesOf(antigua)).toHaveLength(57);
     expect(codesOf(nueva).filter(code => codesOf(antigua).includes(code))).toEqual([]);
+  });
+
+  it("incluye los electivos de religión verificados de la malla antigua sin duplicar los existentes", () => {
+    const electives = [
+      { code: "1CDR01", name: "Cultura y cristianismo" },
+      { code: "CDR121", name: "Ciencia, ética y cristianismo" },
+      { code: "1TEO01", name: "Ser humano y cristianismo en el siglo XXI" },
+      { code: "1TEO02", name: "Fe en diálogo con el mundo contemporáneo" },
+      { code: "1TEO03", name: "Revelación de Dios en la historia" },
+      { code: "1TEO04", name: "Electivo de teología y religión" },
+      { code: "CDR123", name: "Pensamiento cristiano y realidad social" },
+      { code: "TEO111", name: "Teología 1" },
+    ];
+
+    const codes = codesOf(pucpCatalog);
+    for (const { code, name } of electives) {
+      const matches = pucpCatalog.filter(course => course.code === code);
+      expect(matches).toHaveLength(1);
+      expect(matches[0]).toMatchObject({
+        name,
+        credits: 3.5,
+        cycle: 4,
+        curriculum: "antigua",
+      });
+    }
+    expect(new Set(codes).size).toBe(105);
+  });
+
+  it("incluye los electivos de humanidades 1 y 2 de la malla antigua sin duplicar los existentes", () => {
+    const eh1 = [
+      { code: "1EGC01", name: "Curso de tema libre 1" },
+      { code: "1EGC02", name: "Curso de tema libre 2" },
+      { code: "1HIS02", name: "Historia de la ciencia" },
+      { code: "1HIS03", name: "Historia contemporánea" },
+      { code: "1HUM02", name: "Ética y ciudadanía" },
+      { code: "1PSI02", name: "Motivación y liderazgo" },
+      { code: "1PSI03", name: "Desarrollo de habilidades personales" },
+      { code: "1HUM03", name: "Electivo de humanidades 1" },
+    ];
+    const eh2 = [
+      { code: "1EGC03", name: "Curso de tema libre 3" },
+      { code: "1EGC04", name: "Curso de tema libre 4" },
+      { code: "1ANT01", name: "Antropología urbana" },
+      { code: "1ARQ11", name: "Tecnología prehispánica" },
+      { code: "1LIT16", name: "Literatura" },
+      { code: "1PSI04", name: "Psicología" },
+      { code: "1SOC01", name: "Sociología" },
+      { code: "CCO103", name: "Taller de teatro" },
+      { code: "1HUM04", name: "Electivo de humanidades 2" },
+    ];
+
+    for (const [group, cycle, credits] of [[eh1, 2, 2], [eh2, 3, 3]]) {
+      for (const { code, name } of group) {
+        const matches = pucpCatalog.filter(course => course.code === code);
+        expect(matches).toHaveLength(1);
+        expect(matches[0]).toMatchObject({ name, credits, cycle, curriculum: "antigua" });
+      }
+    }
+  });
+
+  it("filtra por grupo de electivos EH1, EH2 y religión sin duplicar cursos", () => {
+    const expected = {
+      eh1: ["1EGC01", "1EGC02", "1HIS02", "1HIS03", "1HUM02", "1PSI02", "1PSI03", "1HUM03"],
+      eh2: ["1EGC03", "1EGC04", "1ANT01", "1ARQ11", "1LIT16", "1PSI04", "1SOC01", "CCO103", "1HUM04"],
+      religion: ["1CDR01", "CDR121", "1TEO04", "1TEO02", "CDR123", "1TEO03", "1TEO01", "TEO111"],
+    };
+
+    expect(ELECTIVE_GROUPS.map(option => option.value)).toEqual([
+      ALL_ELECTIVE_GROUPS, "eh1", "eh2", "religion",
+    ]);
+
+    for (const [group, codes] of Object.entries(expected)) {
+      const result = filterCatalog(pucpCatalog, { group });
+      expect(codesOf(result)).toHaveLength(codes.length);
+      expect(new Set(codesOf(result)).size).toBe(codes.length);
+      expect(new Set(codesOf(result))).toEqual(new Set(codes));
+      expect(result.every(course => course.curriculum === "antigua")).toBe(true);
+    }
+
+    expect(codesOf(filterCatalog(pucpCatalog, { group: ALL_ELECTIVE_GROUPS }))).toHaveLength(105);
+    expect(electiveGroupOf("1MAT04")).toBeNull();
+    expect(electiveGroupOf("1HUM02")).toBe("eh1");
+    expect(electiveGroupOf("CDR121")).toBe("religion");
+  });
+
+  it("combina grupo, malla, ciclo y búsqueda sin tildes", () => {
+    expect(codesOf(filterCatalog(pucpCatalog, { group: "eh1", curriculum: "antigua", cycle: 2, query: "HISTORIA" })))
+      .toEqual(["1HIS02", "1HIS03"]);
+    expect(codesOf(filterCatalog(pucpCatalog, { group: "eh2", cycle: 3, query: "sociologia" })))
+      .toEqual(["1SOC01"]);
+    expect(new Set(codesOf(filterCatalog(pucpCatalog, { group: "religion", query: "Cristianismo" }))))
+      .toEqual(new Set(["1CDR01", "CDR121", "1TEO01"]));
+    expect(filterCatalog(pucpCatalog, { group: "eh1", curriculum: "nueva" })).toEqual([]);
+    expect(filterCatalog(pucpCatalog, { group: "religion", cycle: 2 })).toEqual([]);
+    expect(filterCatalog(pucpCatalog, { group: "eh2", query: "algebra" })).toEqual([]);
   });
 
   it("clasifica los cursos reales según su plan y la corrección documentada AUD-01", () => {

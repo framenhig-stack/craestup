@@ -1,3 +1,5 @@
+import { ALL_ELECTIVE_GROUPS, electiveGroupOf } from "../data/electiveGroups.js";
+
 export const ALL_CYCLES = "all";
 export const ALL_CURRICULA = "todas";
 export const CATALOG_CYCLES = [1, 2, 3, 4];
@@ -15,11 +17,14 @@ export function normalizeCatalogText(value) {
 }
 
 /**
- * Filtra por malla curricular, ciclo y texto (nombre o código).
+ * Filtra por malla curricular, grupo de electivos, ciclo y texto (nombre o código).
  * Los cursos "ambas" pertenecen a nueva y antigua, pero nunca se duplican.
  * No modifica el catálogo original.
  */
-export function filterCatalog(catalog, { curriculum = ALL_CURRICULA, cycle = ALL_CYCLES, query = "" } = {}) {
+export function filterCatalog(
+  catalog,
+  { curriculum = ALL_CURRICULA, group = ALL_ELECTIVE_GROUPS, cycle = ALL_CYCLES, query = "" } = {},
+) {
   const needle = normalizeCatalogText(query);
   const courses = Array.isArray(catalog) ? catalog : [];
 
@@ -28,6 +33,7 @@ export function filterCatalog(catalog, { curriculum = ALL_CURRICULA, cycle = ALL
       || course.curriculum === curriculum
       || course.curriculum === "ambas";
     if (!matchesCurriculum) return false;
+    if (group !== ALL_ELECTIVE_GROUPS && electiveGroupOf(course.code) !== group) return false;
     if (cycle !== ALL_CYCLES && course.cycle !== cycle) return false;
     if (needle === "") return true;
 
