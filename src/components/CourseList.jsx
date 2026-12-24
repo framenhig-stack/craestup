@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import CourseCard from "./CourseCard.jsx";
 import CourseCatalogPicker from "./CourseCatalogPicker.jsx";
 
-const primaryButton = "min-h-11 rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white transition-colors duration-150 hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2";
-const outlineButton = "min-h-11 rounded-lg border border-slate-500 px-4 py-2 font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2";
+const primaryButton = "min-h-11 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none";
+const outlineButton = "min-h-11 rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
 
 export default function CourseList({ courses, onAdd, onChange, onRemove, onLoadExample }) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -116,7 +116,7 @@ export default function CourseList({ courses, onAdd, onChange, onRemove, onLoadE
 
       {courses.length === 0 ? (
         <>
-          <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 text-center">
+          <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
             <h3 className="text-lg font-semibold text-slate-900">Empieza a planificar tus notas</h3>
             <p className="mt-2 text-sm text-slate-600">
               Añade tus cursos o explora cómo funciona CraestUp con datos ficticios.
