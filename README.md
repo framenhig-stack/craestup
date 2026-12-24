@@ -2,9 +2,9 @@
 
 > Plan your grades. Improve your CRAEST.
 
-#### Video Demo: <URL> <!-- Replace with the public or unlisted video link (maximum 3 minutes). -->
+#### Video Demo: <URL> https://youtu.be/HtUbG9NRuMk
 
-**Live Demo (optional):** <VERCEL_URL>
+**Live Demo (optional):** https://craestup.vercel.app
 
 **Author:** Franco Shigueo Mendoza Higa - `framenhig-stack` (GitHub username)
 
@@ -85,4 +85,4 @@ Possible next steps include expanding and auditing the catalog against official 
 
 CraestUp uses React and React DOM, Vite, Tailwind CSS, `fraction.js`, and Vitest; dependencies and their versions are listed in `package.json` and `package-lock.json`. The math engine includes an attribution comment noting that its migration from `calculations.py` was assisted by OpenAI Codex and that its reference cases come from the CraestUp T2 oracle. Assistance from generative tools is acknowledged here; reviewing the code, curriculum data, and results prior to publication remains the responsibility of the project team.
 
-**Repository URL:** <REPOSITORY_URL>
+**Repository URL:** https://github.com/framenhig-stack/craestup.git

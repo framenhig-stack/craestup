@@ -2,9 +2,9 @@
 
 > Planifica tus notas. Mejora tu CRAEST.
 
-#### Video Demo: <URL> <!-- Reemplazar por el enlace público o no listado del video (máximo 3 minutos). -->
+#### Video Demo: <URL> https://youtu.be/HtUbG9NRuMk
 
-**Live Demo (opcional):** <URL_DE_VERCEL>
+**Live Demo (opcional):** https://craestup.vercel.app
 
 **Autor/a:** Franco Shigueo Mendoza Higa   -  framenhig-stack (username de github)
 
@@ -81,4 +81,4 @@ Posibles siguientes pasos: ampliar y revisar el catálogo con fuentes oficiales,
 
 CraestUp utiliza React y React DOM, Vite, Tailwind CSS, `fraction.js` y Vitest; las dependencias y sus versiones se registran en `package.json` y `package-lock.json`. El motor matemático incluye un comentario de atribución que indica que su migración desde `calculations.py` recibió asistencia de OpenAI Codex y que sus casos de referencia provienen del oráculo T2 de CraestUp. La asistencia de herramientas generativas se reconoce aquí; la responsabilidad de revisar el código, los datos curriculares y los resultados antes de publicar corresponde al equipo del proyecto.
 
-**Enlace del repositorio:** <URL_DEL_REPOSITORIO>
+**Enlace del repositorio:** https://github.com/framenhig-stack/craestup.git
