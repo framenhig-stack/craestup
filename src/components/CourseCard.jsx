@@ -10,13 +10,13 @@ const numericFields = [
 
 const decimalFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
-const inputStyle = "min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none";
-const buttonStyle = "min-h-11 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2";
+const inputStyle = "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none";
+const buttonStyle = "min-h-11 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
 
 const statusBadges = {
   error: { label: "Revisar datos", style: "border-rose-200 bg-rose-50 text-rose-800" },
   incomplete: { label: "Incompleto", style: "border-amber-200 bg-amber-50 text-amber-900" },
-  complete: { label: "Completo", style: "border-emerald-200 bg-emerald-50 text-emerald-800" },
+  complete: { label: "Completo", style: "border-sky-200 bg-sky-100 text-sky-800" },
 };
 
 function isInvalidValue(value, { min, max, positive }) {
@@ -66,7 +66,7 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
   return (
     <article
       aria-labelledby={summaryNameId}
-      className={`min-w-0 rounded-xl border bg-white ${isExpanded ? "border-emerald-300" : "border-slate-200"}`}
+      className={`min-w-0 rounded-xl border bg-white shadow-sm ${isExpanded ? "border-indigo-200" : "border-slate-200"}`}
     >
       <h3 className="min-w-0">
         <button
@@ -75,7 +75,7 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
           aria-expanded={isExpanded}
           aria-controls={isExpanded ? panelId : undefined}
           onClick={handleToggle}
-          className="flex min-h-14 w-full items-start gap-3 rounded-xl p-4 text-left transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 sm:p-5"
+          className="flex min-h-14 w-full items-start gap-3 rounded-xl p-4 text-left transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 sm:p-5"
         >
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline gap-x-1.5">
@@ -112,9 +112,9 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
             </span>
           </span>
           <span
-            className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
+            className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
               isExpanded
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "border-indigo-200 bg-indigo-50 text-indigo-700"
                 : "border-slate-300 bg-white text-slate-700"
             }`}
           >

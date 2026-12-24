@@ -3,7 +3,7 @@ import { isValidHistory } from "../utils/calculations.js";
 const statusStyles = {
   calculable: {
     label: "Calculado",
-    color: "bg-emerald-50 text-emerald-800",
+    color: "bg-sky-100 text-sky-800",
   },
   estimado: {
     label: "Estimado",

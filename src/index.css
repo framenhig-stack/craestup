@@ -1,6 +1,66 @@
 @import "tailwindcss";
 
-/* Evita que el resumen fijo cubra los campos al navegar con el teclado. */
+@theme {
+  /* Tokens semánticos del sistema visual CraestUp. */
+  --color-page: #F4F5FA;
+  --color-card: #FFFFFF;
+  --color-border-soft: #E2E5F0;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #525B76;
+  --color-indigo-pro: #4F46E5;
+  --color-indigo-light: #6366F1;
+  --color-indigo-hover: #4338CA;
+  --color-indigo-surface: #EEF2FF;
+  --color-indigo-border: #C7D2FE;
+  --color-indigo-text: #3730A3;
+  --color-star-gold: #F59E0B;
+  --color-star-surface: #FEF3C7;
+  --color-star-text: #92400E;
+  --color-star-border: #FDE68A;
+  --color-complete-surface: #E0F2FE;
+  --color-complete-text: #0369A1;
+
+  /* Paleta slate remapeada para conservar utilidades existentes con tokens de marca. */
+  --color-slate-50: #F4F5FA;
+  --color-slate-100: #F0F1F7;
+  --color-slate-200: #E2E5F0;
+  --color-slate-300: #D0D5E4;
+  --color-slate-400: #8A92AA;
+  --color-slate-500: #68718D;
+  --color-slate-600: #525B76;
+  --color-slate-700: #3A435E;
+  --color-slate-800: #252F49;
+  --color-slate-900: #0F172A;
+
+  /* Indigo Pro: brand, hover, selección y texto activo. */
+  --color-indigo-50: #EEF2FF;
+  --color-indigo-100: #E0E7FF;
+  --color-indigo-200: #C7D2FE;
+  --color-indigo-300: #A5B4FC;
+  --color-indigo-400: #818CF8;
+  --color-indigo-500: #6366F1;
+  --color-indigo-600: #4F46E5;
+  --color-indigo-700: #4338CA;
+  --color-indigo-800: #3730A3;
+  --color-indigo-900: #3730A3;
+
+  /* Oro Estrella para prioridad y avisos incompletos. */
+  --color-amber-50: #FEF3C7;
+  --color-amber-100: #FEF3C7;
+  --color-amber-200: #FDE68A;
+  --color-amber-700: #92400E;
+  --color-amber-800: #92400E;
+  --color-amber-900: #92400E;
+
+  /* Estado completo, diferenciado del color de marca y de los errores rose. */
+  --color-sky-50: #E0F2FE;
+  --color-sky-100: #E0F2FE;
+  --color-sky-200: #BAE6FD;
+  --color-sky-700: #0369A1;
+  --color-sky-800: #0369A1;
+  --color-sky-900: #0369A1;
+}
+
 @media (width < 64rem) {
   html {
     scroll-padding-top: 10rem;

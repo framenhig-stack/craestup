@@ -5,11 +5,20 @@ import HistoryCard from "./components/HistoryCard.jsx";
 import CourseList from "./components/CourseList.jsx";
 import GoalSimulator from "./components/GoalSimulator.jsx";
 import StudyRanking from "./components/StudyRanking.jsx";
+import Footer from "./components/Footer.jsx";
+import FeedbackView from "./components/FeedbackView.jsx";
+import InfoView from "./components/InfoView.jsx";
 import { createCourse, createExampleCourses } from "./data/courses.js";
 import { craest, isValidHistory, rankByImpact } from "./utils/calculations.js";
 import { loadScenario, saveScenario } from "./utils/storage.js";
 
 export default function App() {
+  const [view, setView] = useState("calculator");
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [view]);
+
   // Inicialización lazy: React llama a loadScenario() una sola vez al montar.
   const [scenario, setScenario] = useState(loadScenario);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -73,36 +82,49 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      <Header />
-      <div role="status" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {saveFailed && (
-          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-            No se pudieron guardar los datos en este navegador. Puedes seguir usándolos en esta pestaña,
-            pero los cambios podrían perderse al recargar o cerrar la página.
-          </p>
-        )}
-      </div>
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
-        <CraestSummary result={summary} history={history} />
-        <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1 lg:row-span-3">
-          <HistoryCard history={history} onToggle={toggleHistory} onChange={updateHistory} />
-          <CourseList
-            courses={courses}
-            onAdd={addCourse}
-            onChange={updateCourse}
-            onRemove={removeCourse}
-            onLoadExample={loadExample}
-          />
-        </div>
-        <GoalSimulator courses={courses} history={history} />
-        <StudyRanking
-          entries={ranking.entries}
-          excluded={ranking.excluded}
-          incomplete={ranking.incomplete}
-          historyInvalid={Boolean(history?.enabled && !isValidHistory(history))}
+    <div className="min-h-screen bg-page font-sans text-text-primary">
+      <Header currentView={view} onNavigate={setView} />
+      {view === "calculator" ? (
+        <>
+          <div role="status" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            {saveFailed && (
+              <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                No se pudieron guardar los datos en este navegador. Puedes seguir usándolos en esta pestaña,
+                pero los cambios podrían perderse al recargar o cerrar la página.
+              </p>
+            )}
+          </div>
+          <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
+            <CraestSummary result={summary} history={history} />
+            <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1 lg:row-span-3">
+              <HistoryCard history={history} hasCourses={courses.length > 0} onToggle={toggleHistory} onChange={updateHistory} />
+              <CourseList
+                courses={courses}
+                onAdd={addCourse}
+                onChange={updateCourse}
+                onRemove={removeCourse}
+                onLoadExample={loadExample}
+              />
+            </div>
+            <GoalSimulator courses={courses} history={history} />
+            <StudyRanking
+              entries={ranking.entries}
+              excluded={ranking.excluded}
+              incomplete={ranking.incomplete}
+              historyInvalid={Boolean(history?.enabled && !isValidHistory(history))}
+            />
+          </main>
+        </>
+      ) : view === "feedback" ? (
+        <FeedbackView onBack={() => setView("calculator")} />
+      ) : (
+        <InfoView
+          section={view}
+          onBack={() => setView("calculator")}
+          onOpenFeedback={() => setView("feedback")}
         />
-      </main>
+      )}
+      <Footer currentView={view} onNavigate={setView} />
     </div>
   );
 }

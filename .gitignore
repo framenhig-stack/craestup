@@ -9,6 +9,7 @@ dist-ssr/
 .env
 .env.*
 !.env.example
+.env.local
 
 # Logs y cachés
 *.log
@@ -23,3 +24,4 @@ Thumbs.db
 .idea/
 AGENTS.md
 AUDITORIA_PASO_12.md
+public/

@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { isValidHistory, minimumGrade } from "../utils/calculations.js";
 import { parseDecimal } from "../utils/numbers.js";
 
 const resultStyles = {
-  cumplida: { label: "Meta cumplida", icon: "✓", color: "bg-emerald-50 text-emerald-800" },
-  alcanzable: { label: "Meta alcanzable", icon: "↗", color: "bg-emerald-50 text-emerald-800" },
+  cumplida: { label: "Meta cumplida", icon: "✓", color: "bg-sky-100 text-sky-800" },
+  alcanzable: { label: "Meta alcanzable", icon: "↗", color: "bg-indigo-50 text-indigo-700" },
   inalcanzable: { label: "Meta inalcanzable", icon: "×", color: "bg-rose-50 text-rose-800" },
   incompleto: { label: "Datos incompletos", icon: "!", color: "bg-amber-50 text-amber-800" },
 };
 
 const isGradeValue = value => Number.isFinite(value) && value >= 0 && value <= 20;
+const targetFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
 function findIncompleteCourses(courses, selectedSet) {
   return courses
@@ -40,6 +41,10 @@ export default function GoalSimulator({ courses, history = null }) {
   const [target, setTarget] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [courseSelectorOpen, setCourseSelectorOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(() => courses.length === 0);
+  const selectorId = useId();
+  const panelId = `${selectorId}-goal-panel`;
 
   const eligibleCourses = courses.filter(course => course.status === "projected");
   const selected = eligibleCourses.filter(course => selectedIds.includes(course.id));
@@ -66,6 +71,9 @@ export default function GoalSimulator({ courses, history = null }) {
     : [];
   const style = result ? resultStyles[result.status] : null;
   const targetInvalid = target !== "" && !validTarget;
+  const collapsedSummary = validTarget
+    ? `Meta actual: ${targetFormat.format(numericTarget)}`
+    : "Simula la nota mínima para alcanzar tu meta";
 
   function toggleCourse(id) {
     setSelectedIds(previous => previous.includes(id)
@@ -74,48 +82,120 @@ export default function GoalSimulator({ courses, history = null }) {
   }
 
   return (
-    <section aria-labelledby="goal-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 lg:col-start-2 lg:row-start-2 lg:p-6">
-      <h2 id="goal-title" className="text-lg font-semibold text-slate-900">¿Qué nota necesito?</h2>
-      <p className="mt-1 text-sm text-slate-600">Ingresa una meta de CRAEST y elige los cursos que quieres simular.</p>
-
-      <form className="mt-4 space-y-4" onSubmit={event => {
-        event.preventDefault();
-        if (canCalculate) setHasSubmitted(true);
-      }}>
-        <label htmlFor="goal-target" className="block text-sm font-medium text-slate-700">
-          Mi CRAEST objetivo
-          <input id="goal-target" type="text" inputMode="decimal" placeholder="Ej. 61"
-            value={target} onChange={event => setTarget(event.target.value)}
-            aria-invalid={targetInvalid}
-            aria-describedby={targetInvalid ? "goal-target-error" : undefined}
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-500 px-3 py-2 text-base tabular-nums text-slate-900 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" />
-        </label>
-        {targetInvalid && <p id="goal-target-error" className="text-xs text-rose-800">Ingresa un número válido.</p>}
-
-        <fieldset className="min-w-0">
-          <legend className="text-sm font-medium text-slate-700">Cursos a simular</legend>
-          {eligibleCourses.length === 0 && <p className="mt-2 text-sm text-slate-600">Añade cursos para seleccionarlos aquí.</p>}
-          <div className="mt-1 space-y-1">
-            {eligibleCourses.map((course, index) => (
-              <label key={course.id} className="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-slate-50">
-                <input type="checkbox" checked={selectedIds.includes(course.id)} onChange={() => toggleCourse(course.id)}
-                  className="size-5 shrink-0 accent-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700" />
-                <span className="min-w-0 wrap-anywhere text-sm text-slate-700">{course.name || `Curso ${index + 1}`}</span>
-              </label>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-slate-600">
-            {hasSelection
-              ? "Si eliges varios cursos, se buscará una misma nota mínima para todos."
-              : "Con cero cursos seleccionados, puedes comparar la meta con tus notas actuales."}
-          </p>
-        </fieldset>
-
-        <button type="submit" disabled={!canCalculate}
-          className="min-h-11 w-full rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:bg-slate-200 disabled:text-slate-600">
-          {hasSelection ? "Calcular nota mínima" : "Comprobar meta actual"}
+    <section aria-labelledby="goal-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-start-2 lg:row-start-2 lg:p-6">
+      <h2 id="goal-title" className="text-lg font-semibold text-slate-900">
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          aria-controls={panelId}
+          onClick={() => setIsExpanded(open => !open)}
+          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 motion-reduce:transition-none hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+        >
+          <span>¿Qué nota necesito?</span>
+          <span
+            aria-hidden="true"
+            className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
+              isExpanded
+                ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+                : "border-slate-300 bg-white text-slate-700"
+            }`}
+          >
+            <span className={`text-base leading-none transition-transform duration-200 motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}`}>
+              ▾
+            </span>
+          </span>
         </button>
-      </form>
+      </h2>
+
+      {!isExpanded && (
+        <p className="mt-1 truncate text-sm text-slate-600" title={collapsedSummary}>
+          {collapsedSummary}
+        </p>
+      )}
+
+      <div
+        id={panelId}
+        aria-hidden={!isExpanded}
+        inert={!isExpanded}
+        className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="pt-4">
+            <p className="text-sm text-slate-600">Ingresa una meta de CRAEST y elige los cursos que quieres simular.</p>
+
+            <form className="mt-4 space-y-4" onSubmit={event => {
+              event.preventDefault();
+              if (canCalculate) setHasSubmitted(true);
+            }}>
+              <label htmlFor="goal-target" className="block text-sm font-medium text-slate-700">
+                Mi CRAEST objetivo
+                <input id="goal-target" type="text" inputMode="decimal" placeholder="Ej. 61"
+                  value={target} onChange={event => setTarget(event.target.value)}
+                  aria-invalid={targetInvalid}
+                  aria-describedby={targetInvalid ? "goal-target-error" : undefined}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-200 px-3 py-2 text-base tabular-nums text-slate-900 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" />
+              </label>
+              {targetInvalid && <p id="goal-target-error" className="text-xs text-rose-800">Ingresa un número válido.</p>}
+
+              <fieldset className="min-w-0">
+                <legend className="sr-only">Cursos a simular</legend>
+                <button
+                  type="button"
+                  aria-expanded={courseSelectorOpen}
+                  aria-controls={selectorId}
+                  onClick={() => setCourseSelectorOpen(open => !open)}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm font-medium text-slate-800 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                >
+                  <span>
+                    Especificar cursos a simular
+                    {selected.length > 0 && (
+                      <span className="ml-1 text-slate-600">
+                        ({selected.length} seleccionado{selected.length === 1 ? "" : "s"})
+                      </span>
+                    )}
+                  </span>
+                  <span aria-hidden="true" className={`shrink-0 transition-transform duration-300 motion-reduce:transition-none ${courseSelectorOpen ? "rotate-180" : ""}`}>
+                    ▾
+                  </span>
+                </button>
+                <div
+                  id={selectorId}
+                  aria-hidden={!courseSelectorOpen}
+                  inert={!courseSelectorOpen}
+                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${courseSelectorOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    {eligibleCourses.length === 0 && (
+                      <p className="mt-2 text-sm text-slate-600">Añade cursos para seleccionarlos aquí.</p>
+                    )}
+                    <div className="mt-1 space-y-1">
+                      {eligibleCourses.map((course, index) => (
+                        <label key={course.id} className="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-slate-50">
+                          <input type="checkbox" checked={selectedIds.includes(course.id)} onChange={() => toggleCourse(course.id)}
+                            className="size-5 shrink-0 accent-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600" />
+                          <span className="min-w-0 wrap-anywhere text-sm text-slate-700">{course.name || `Curso ${index + 1}`}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-slate-600">
+                      {hasSelection
+                        ? "Si eliges varios cursos, se buscará una misma nota mínima para todos."
+                        : "Con cero cursos seleccionados, puedes comparar la meta con tus notas actuales."}
+                    </p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <button type="submit" disabled={!canCalculate}
+                className="min-h-11 w-full rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none disabled:translate-y-0 disabled:bg-slate-200 disabled:text-slate-600">
+                {hasSelection ? "Calcular nota mínima" : "Comprobar meta actual"}
+              </button>
+            </form>
+
+
+          </div>
+        </div>
+      </div>
 
       {style && (
         <div className={`mt-4 rounded-lg p-4 ${style.color}`} aria-live="polite">
