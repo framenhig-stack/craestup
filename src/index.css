@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Evita que el resumen fijo cubra los campos al navegar con el teclado. */
+@media (width < 64rem) {
+  html {
+    scroll-padding-top: 10rem;
+  }
+}

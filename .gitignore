@@ -1,0 +1,23 @@
+# Dependencias (se reconstruyen con npm install)
+node_modules/
+
+# Compilación de producción (Vercel la genera con npm run build)
+dist/
+dist-ssr/
+
+# Variables de entorno y secretos (¡nunca subir a GitHub!)
+.env
+.env.*
+!.env.example
+
+# Logs y cachés
+*.log
+npm-debug.log*
+.vite/
+coverage/
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,108 @@
+import { useEffect, useState } from "react";
+import Header from "./components/Header.jsx";
+import CraestSummary from "./components/CraestSummary.jsx";
+import HistoryCard from "./components/HistoryCard.jsx";
+import CourseList from "./components/CourseList.jsx";
+import GoalSimulator from "./components/GoalSimulator.jsx";
+import StudyRanking from "./components/StudyRanking.jsx";
+import { createCourse, createExampleCourses } from "./data/courses.js";
+import { craest, isValidHistory, rankByImpact } from "./utils/calculations.js";
+import { loadScenario, saveScenario } from "./utils/storage.js";
+
+export default function App() {
+  // Inicialización lazy: React llama a loadScenario() una sola vez al montar.
+  const [scenario, setScenario] = useState(loadScenario);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const { courses, history } = scenario;
+
+  // Efecto secundario: cada vez que cambia el escenario, sincronizamos con localStorage.
+  useEffect(() => {
+    setSaveFailed(!saveScenario(scenario));
+  }, [scenario]);
+
+  // Estado derivado: se calcula a partir de los cursos y el historial en cada render.
+  const summary = craest(courses, history);
+  const ranking = rankByImpact(courses, history);
+
+  function toggleHistory(enabled) {
+    setScenario(previous => ({
+      ...previous,
+      history: { ...previous.history, enabled },
+    }));
+  }
+
+  function updateHistory(field, value) {
+    setScenario(previous => ({
+      ...previous,
+      history: { ...previous.history, [field]: value },
+    }));
+  }
+
+  function loadExample() {
+    const example = createExampleCourses();
+    setScenario(previous => ({
+      ...previous,
+      courses: previous.courses.length === 0 ? example : previous.courses,
+    }));
+  }
+
+  // Devuelve el ID para que CourseList pueda llevar el foco al curso recién creado.
+  function addCourse(initialValues) {
+    const course = createCourse(initialValues);
+    setScenario(previous => ({
+      ...previous,
+      courses: [...previous.courses, course],
+    }));
+    return course.id;
+  }
+
+  function updateCourse(id, field, value) {
+    setScenario(previous => ({
+      ...previous,
+      courses: previous.courses.map(course =>
+        course.id === id ? { ...course, [field]: value } : course
+      ),
+    }));
+  }
+
+  function removeCourse(id) {
+    setScenario(previous => ({
+      ...previous,
+      courses: previous.courses.filter(course => course.id !== id),
+    }));
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
+      <Header />
+      <div role="status" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {saveFailed && (
+          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            No se pudieron guardar los datos en este navegador. Puedes seguir usándolos en esta pestaña,
+            pero los cambios podrían perderse al recargar o cerrar la página.
+          </p>
+        )}
+      </div>
+      <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
+        <CraestSummary result={summary} history={history} />
+        <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1 lg:row-span-3">
+          <HistoryCard history={history} onToggle={toggleHistory} onChange={updateHistory} />
+          <CourseList
+            courses={courses}
+            onAdd={addCourse}
+            onChange={updateCourse}
+            onRemove={removeCourse}
+            onLoadExample={loadExample}
+          />
+        </div>
+        <GoalSimulator courses={courses} history={history} />
+        <StudyRanking
+          entries={ranking.entries}
+          excluded={ranking.excluded}
+          incomplete={ranking.incomplete}
+          historyInvalid={Boolean(history?.enabled && !isValidHistory(history))}
+        />
+      </main>
+    </div>
+  );
+}
