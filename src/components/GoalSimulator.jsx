@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { isValidHistory, minimumGrade } from "../utils/calculations.js";
 import { parseDecimal } from "../utils/numbers.js";
 import { track } from "../utils/analytics.js";
+import StepBadge from "./StepBadge.jsx";
 
 const goalResultMap = {
   cumplida: "feasible",
@@ -99,7 +100,10 @@ export default function GoalSimulator({ courses, history = null }) {
           onClick={() => setIsExpanded(open => !open)}
           className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 motion-reduce:transition-none hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         >
-          <span>¿Qué nota necesito?</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <StepBadge step={3} />
+            <span>¿Qué nota necesito?</span>
+          </span>
           <span
             aria-hidden="true"
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${

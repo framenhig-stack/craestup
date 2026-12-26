@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Header from "./components/Header.jsx";
 import CraestSummary from "./components/CraestSummary.jsx";
 import HistoryCard from "./components/HistoryCard.jsx";
+import HowItWorks from "./components/HowItWorks.jsx";
 import CourseList from "./components/CourseList.jsx";
 import GoalSimulator from "./components/GoalSimulator.jsx";
 import StudyRanking from "./components/StudyRanking.jsx";
@@ -127,6 +128,7 @@ export default function App() {
           <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
             <CraestSummary result={summary} history={history} />
             <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1 lg:row-span-3">
+              <HowItWorks hasCourses={courses.length > 0} />
               <HistoryCard history={history} hasCourses={courses.length > 0} onToggle={toggleHistory} onChange={updateHistory} />
               <CourseList
                 courses={courses}

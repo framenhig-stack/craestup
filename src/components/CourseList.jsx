@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CourseCard from "./CourseCard.jsx";
 import CourseCatalogPicker from "./CourseCatalogPicker.jsx";
 import { track } from "../utils/analytics.js";
+import StepBadge from "./StepBadge.jsx";
 
 const primaryButton = "min-h-11 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none";
 const outlineButton = "min-h-11 rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
@@ -104,7 +105,10 @@ export default function CourseList({ courses, onAdd, onChange, onRemove, onLoadE
   return (
     <section className="min-w-0" aria-labelledby="courses-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="courses-title" className="text-xl font-semibold">Mis cursos ({courses.length})</h2>
+        <h2 id="courses-title" className="flex flex-wrap items-center gap-2 text-xl font-semibold">
+          <StepBadge step={2} />
+          <span>Mis cursos ({courses.length})</span>
+        </h2>
         {courses.length > 0 && (
           <button
             ref={addButtonRef}

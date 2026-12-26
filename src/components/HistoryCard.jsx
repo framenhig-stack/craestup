@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { isValidHistory } from "../utils/calculations.js";
 import { parseDecimal } from "../utils/numbers.js";
+import StepBadge from "./StepBadge.jsx";
 
 const inputStyle = "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none";
 const historyNumberFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
@@ -17,7 +18,7 @@ const historyFields = [
     key: "credits",
     label: "Créditos acumulados",
     placeholder: "Ej. 90",
-    help: "Créditos del denominador de ese CRAEST (pueden diferir de los aprobados o reconocidos).",
+    help: "Cantidad de créditos que has llevado hasta ese corte.",
     positive: true,
   },
 ];
@@ -45,7 +46,10 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
           onClick={() => setIsExpanded(open => !open)}
           className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 motion-reduce:transition-none hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         >
-          <span>CRAEST actual</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <StepBadge step={1} />
+            <span>CRAEST actual</span>
+          </span>
           <span
             aria-hidden="true"
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
@@ -153,7 +157,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
                   })}
                 </div>
                 <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-                  Agrega abajo únicamente cursos adicionales a ese corte para evitar duplicarlos. Comprueba que los créditos coincidan con el denominador de tu CRAEst en Campus Virtual.
+                  Puedes ver tu CRAEST actual y los créditos acumulados en Campus Virtual → Página personal → Historia académica → Rendimiento académico. Agrega abajo únicamente cursos adicionales a ese corte para evitar duplicarlos y comprueba que los créditos coincidan con el denominador.
                 </p>
               </div>
             )}

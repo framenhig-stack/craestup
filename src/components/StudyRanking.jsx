@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { trackOnce } from "../utils/analytics.js";
+import StepBadge from "./StepBadge.jsx";
 
 const impactFormat = new Intl.NumberFormat("es-PE", {
   minimumFractionDigits: 2,
@@ -26,7 +27,10 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
 
   return (
     <section aria-labelledby="ranking-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-start-2 lg:row-start-3 lg:p-6">
-      <h2 id="ranking-title" className="text-lg font-semibold text-slate-900">¿Dónde conviene estudiar más?</h2>
+      <h2 id="ranking-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-900">
+        <StepBadge step={4} />
+        <span>¿Dónde conviene estudiar más?</span>
+      </h2>
       <p className="mt-1 text-sm text-slate-600">Impacto en tu CRAEST al subir un punto en cada curso.</p>
       {isExample && <p className="mt-3 text-xs font-medium text-slate-600">Ciclo de ejemplo · datos ficticios</p>}
 
