@@ -113,7 +113,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-page font-sans text-text-primary">
-      <Header currentView={view} onNavigate={setView} />
+      <Header />
       {view === "calculator" ? (
         <>
           <div role="status" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">

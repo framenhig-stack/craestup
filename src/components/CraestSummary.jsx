@@ -49,7 +49,7 @@ export default function CraestSummary({ result, history = null, isExample = fals
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id="craest-summary-title" className="text-sm font-medium text-slate-600">
-          Promedio estandarizado
+          CRAEST aproximado
         </h2>
         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${badge.color}`}>
           {badge.label}
@@ -67,13 +67,13 @@ export default function CraestSummary({ result, history = null, isExample = fals
 
       {hasValidHistory && hasScore && (
         <p className="mt-2 text-xs font-medium text-slate-700 tabular-nums">
-          CRAEst previo: {scoreFormat.format(history.craest)} · Variación: {deltaFormat.format(delta)}
+          CRAEST actual: {scoreFormat.format(history.craest)} · Variación: {deltaFormat.format(delta)}
         </p>
       )}
       {status === "incompleto" && (
         <p className="mt-2 text-xs text-amber-800">
           {history?.enabled && !hasValidHistory
-            ? "Completa o corrige tu CRAEst previo y créditos históricos positivos."
+            ? "Completa o corrige tu CRAEST actual y créditos acumulados positivos."
             : "Completa o corrige las notas, créditos y estadísticas de tus cursos."}
         </p>
       )}
@@ -85,7 +85,7 @@ export default function CraestSummary({ result, history = null, isExample = fals
           {isExample
             ? "Datos ficticios para ilustrar el resultado."
             : hasValidHistory
-              ? "Calculado con CRAEst previo (puede venir redondeado) y tus proyecciones actuales."
+              ? "Calculado con CRAEST actual (puede venir redondeado) y tus proyecciones actuales."
               : "Calculado con notas proyectadas o estadísticas de referencia."}
         </p>
       )}

@@ -8,16 +8,16 @@ const historyNumberFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigi
 const historyFields = [
   {
     key: "craest",
-    label: "CRAEst previo",
+    label: "CRAEST actual",
     placeholder: "Ej. 55",
-    help: "Tu CRAEst acumulado hasta el corte anterior.",
+    help: "Tu CRAEST acumulado hasta el corte anterior.",
     positive: false,
   },
   {
     key: "credits",
-    label: "Créditos históricos",
+    label: "Créditos acumulados",
     placeholder: "Ej. 90",
-    help: "Créditos del denominador de ese CRAEst (pueden diferir de los aprobados o reconocidos).",
+    help: "Créditos del denominador de ese CRAEST (pueden diferir de los aprobados o reconocidos).",
     positive: true,
   },
 ];
@@ -30,10 +30,10 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
   const [isExpanded, setIsExpanded] = useState(() => !readyHistory);
   const hasValidHistory = Boolean(history?.enabled && isValidHistory(history));
   const collapsedSummary = !history?.enabled
-    ? "Sin historial previo (partiendo desde cero)"
+    ? "Soy primer ciclo (partiendo desde cero)"
     : hasValidHistory
       ? `CRAEst: ${historyNumberFormat.format(history.craest)} · ${historyNumberFormat.format(history.credits)} créditos`
-      : "Completa tu CRAEst y créditos previos";
+      : "Completa tu CRAEST actual y créditos acumulados";
 
   return (
     <section aria-labelledby="history-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
@@ -45,7 +45,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
           onClick={() => setIsExpanded(open => !open)}
           className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 motion-reduce:transition-none hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         >
-          <span>Historial previo</span>
+          <span>CRAEST actual</span>
           <span
             aria-hidden="true"
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
@@ -76,10 +76,10 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
         <div className="min-h-0 overflow-hidden">
           <div className="pt-4">
             <p className="text-sm text-slate-600">
-              Elige si partes desde cero o si quieres proyectar sobre tu CRAEst acumulado.
+              Elige si partes desde cero o si quieres proyectar sobre tu CRAEST actual.
             </p>
 
-            <div role="radiogroup" aria-label="Modo de historial previo" className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div role="radiogroup" aria-label="Modo de CRAEST actual" className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 role="radio"
@@ -91,7 +91,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                Sin historial previo
+                Soy primer ciclo
               </button>
               <button
                 type="button"
@@ -104,7 +104,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                Tengo CRAEst previo
+                Tengo CRAEST actual
               </button>
             </div>
 

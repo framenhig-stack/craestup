@@ -236,7 +236,7 @@ export default function GoalSimulator({ courses, history = null }) {
           {result.status === "incompleto" && (
             <p className="mt-1 text-sm">
               {historyInvalid
-                ? "Completa o corrige tu historial previo (CRAEst previo y créditos históricos positivos)."
+                ? "Completa o corrige tu CRAEST actual (puntaje y créditos acumulados positivos)."
                 : incompleteNames.length > 0
                   ? `Revisa los datos (créditos, promedio, desviación y nota si no está seleccionado) de: ${incompleteNames.join(", ")}.`
                   : "Revisa los créditos, promedios y desviaciones de tus cursos, y las notas de los cursos que dejas sin seleccionar."}

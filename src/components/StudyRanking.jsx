@@ -33,7 +33,7 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
       {incomplete ? (
         <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
           {historyInvalid
-            ? "Completa o corrige tu historial previo (CRAEst previo y créditos históricos positivos) para calcular el impacto exacto."
+            ? "Completa o corrige tu CRAEST actual (puntaje y créditos acumulados positivos) para calcular el impacto exacto."
             : "Completa los datos de todos tus cursos para calcular el impacto exacto de cada uno."}
         </p>
       ) : ranked.length === 0 ? (
