@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { trackOnce } from "../utils/analytics.js";
 
 const impactFormat = new Intl.NumberFormat("es-PE", {
   minimumFractionDigits: 2,
@@ -18,6 +19,10 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
   const tied = priorityCount > 1;
   const priorityCourses = ranked.slice(0, priorityCount);
   const otherCourses = ranked.slice(priorityCount);
+
+  useEffect(() => {
+    if (ranked.length > 0) trackOnce("ranking_viewed");
+  }, [ranked.length]);
 
   return (
     <section aria-labelledby="ranking-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-start-2 lg:row-start-3 lg:p-6">

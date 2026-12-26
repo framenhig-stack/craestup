@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "./components/Header.jsx";
 import CraestSummary from "./components/CraestSummary.jsx";
 import HistoryCard from "./components/HistoryCard.jsx";
@@ -11,12 +11,21 @@ import InfoView from "./components/InfoView.jsx";
 import { createCourse, createExampleCourses } from "./data/courses.js";
 import { craest, isValidHistory, rankByImpact } from "./utils/calculations.js";
 import { loadScenario, saveScenario } from "./utils/storage.js";
+import { track, trackOnce } from "./utils/analytics.js";
 
 export default function App() {
   const [view, setView] = useState("calculator");
+  const previousViewRef = useRef(view);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [view]);
+
+  // Registra solo cambios de vista: el pageview inicial ya lo envía Umami.
+  useEffect(() => {
+    if (previousViewRef.current === view) return;
+    previousViewRef.current = view;
+    track("view_changed", { view });
   }, [view]);
 
   // Inicialización lazy: React llama a loadScenario() una sola vez al montar.
@@ -33,7 +42,26 @@ export default function App() {
   const summary = craest(courses, history);
   const ranking = rankByImpact(courses, history);
 
+  // Misma definición de "Completo" que la tarjeta del curso: todos los datos numéricos presentes y válidos.
+  const isGradeValue = value => Number.isFinite(value) && value >= 0 && value <= 20;
+  const hasStandardizableCourse = courses.some(course => {
+    if (course.status === "withdrawn" || course.status === "recognized") return false;
+    return Number.isFinite(course.credits) && course.credits >= 0
+      && isGradeValue(course.grade) && isGradeValue(course.mean)
+      && Number.isFinite(course.sd) && course.sd > 0;
+  });
+  const scenarioCalculable = summary.value !== null;
+
+  useEffect(() => {
+    if (hasStandardizableCourse) trackOnce("course_completed");
+  }, [hasStandardizableCourse]);
+
+  useEffect(() => {
+    if (scenarioCalculable) trackOnce("scenario_calculable");
+  }, [scenarioCalculable]);
+
   function toggleHistory(enabled) {
+    if (enabled && !history?.enabled) track("history_enabled");
     setScenario(previous => ({
       ...previous,
       history: { ...previous.history, enabled },
@@ -48,11 +76,13 @@ export default function App() {
   }
 
   function loadExample() {
+    if (courses.length !== 0) return;
     const example = createExampleCourses();
     setScenario(previous => ({
       ...previous,
       courses: previous.courses.length === 0 ? example : previous.courses,
     }));
+    track("example_loaded");
   }
 
   // Devuelve el ID para que CourseList pueda llevar el foco al curso recién creado.

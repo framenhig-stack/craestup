@@ -1,6 +1,14 @@
 import { useId, useState } from "react";
 import { isValidHistory, minimumGrade } from "../utils/calculations.js";
 import { parseDecimal } from "../utils/numbers.js";
+import { track } from "../utils/analytics.js";
+
+const goalResultMap = {
+  cumplida: "feasible",
+  alcanzable: "feasible",
+  inalcanzable: "not_feasible",
+  incompleto: "incomplete",
+};
 
 const resultStyles = {
   cumplida: { label: "Meta cumplida", icon: "✓", color: "bg-sky-100 text-sky-800" },
@@ -125,7 +133,14 @@ export default function GoalSimulator({ courses, history = null }) {
 
             <form className="mt-4 space-y-4" onSubmit={event => {
               event.preventDefault();
-              if (canCalculate) setHasSubmitted(true);
+              if (!canCalculate) return;
+              const simulatedCourses = courses.map(course =>
+                selectedSet.has(course.id) ? { ...course, status: "free" } : course
+              );
+              const outcome = minimumGrade(numericTarget, simulatedCourses, history);
+              const mappedResult = goalResultMap[outcome?.status];
+              setHasSubmitted(true);
+              if (mappedResult) track("goal_simulated", { result: mappedResult });
             }}>
               <label htmlFor="goal-target" className="block text-sm font-medium text-slate-700">
                 Mi CRAEST objetivo
