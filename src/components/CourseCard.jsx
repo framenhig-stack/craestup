@@ -161,6 +161,12 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
               </div>
             </div>
           )}
+          {course.statsTerm && (
+            <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+              Promedio (μ) y desviación estándar (σ) precargados como referencia del ciclo {course.statsTerm}.
+              Son editables y no reemplazan a las estadísticas oficiales.
+            </p>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-3">
             {numericFields.map(field => {
               const { key, label, min, max, positive } = field;

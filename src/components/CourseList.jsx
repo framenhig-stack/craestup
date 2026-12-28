@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CourseCard from "./CourseCard.jsx";
 import CourseCatalogPicker from "./CourseCatalogPicker.jsx";
+import { findCourseStats } from "../utils/courseStats.js";
 import { track } from "../utils/analytics.js";
 import StepBadge from "./StepBadge.jsx";
 
@@ -68,8 +69,10 @@ export default function CourseList({ courses, onAdd, onChange, onRemove, onLoadE
   }
 
   function handleCatalogSelect(course) {
-    // Copiamos solo nombre y créditos: el curso nuevo no queda vinculado al catálogo.
-    handleAdd({ name: course.name, credits: course.credits });
+    // Copiamos nombre y créditos como snapshot. Si hay estadística referencial
+    // para el código, se precarga μ y σ; el curso no queda vinculado al catálogo.
+    const stats = findCourseStats(course.code);
+    handleAdd({ name: course.name, credits: course.credits, stats });
     track("course_added", { source: "catalog" });
   }
 

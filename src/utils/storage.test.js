@@ -103,6 +103,28 @@ describe("storage", () => {
     });
   });
 
+  it("conserva la marca de estadísticas referenciales al guardar y cargar", () => {
+    const memory = createMemoryStorage();
+    const courses = [
+      { id: "c1", name: "Física 1", credits: 4.5, grade: null, mean: 11.2498, sd: 3.889, statsTerm: "2026-2", status: "projected" },
+    ];
+
+    expect(saveCourses(courses, memory)).toBe(true);
+    expect(loadCourses(memory)).toEqual(courses);
+  });
+
+  it("no agrega statsTerm a cursos guardados que no lo tenían", () => {
+    const memory = createMemoryStorage({
+      "craestup.courses.v1": JSON.stringify({
+        version: 2,
+        courses: [{ id: "c1", name: "Cálculo 1", credits: 4, grade: 15, mean: 12, sd: 2, status: "projected" }],
+        history: createDefaultHistory(),
+      }),
+    });
+
+    expect(loadCourses(memory)[0]).not.toHaveProperty("statsTerm");
+  });
+
   it("elimina IDs duplicados si un JSON guardado fue alterado manualmente", () => {
     const memory = createMemoryStorage({
       "craestup.courses.v1": JSON.stringify({

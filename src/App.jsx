@@ -99,9 +99,15 @@ export default function App() {
   function updateCourse(id, field, value) {
     setScenario(previous => ({
       ...previous,
-      courses: previous.courses.map(course =>
-        course.id === id ? { ...course, [field]: value } : course
-      ),
+      courses: previous.courses.map(course => {
+        if (course.id !== id) return course;
+        const next = { ...course, [field]: value };
+        // Si el usuario edita μ o σ, deja de ser una referencia sin cambios.
+        if ((field === "mean" || field === "sd") && course.statsTerm) {
+          next.statsTerm = null;
+        }
+        return next;
+      }),
     }));
   }
 
