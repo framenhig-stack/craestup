@@ -28,7 +28,7 @@ function normalizeCourse(item) {
   if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id) {
     return null;
   }
-  return {
+  const course = {
     id: item.id,
     name: typeof item.name === "string" ? item.name : "",
     credits: nullableNumber(item.credits),
@@ -37,6 +37,11 @@ function normalizeCourse(item) {
     sd: nullableNumber(item.sd),
     status: typeof item.status === "string" && item.status ? item.status : "projected",
   };
+  // Solo se conserva si existe, para no alterar cursos guardados antes de esta función.
+  if (typeof item.statsTerm === "string" && item.statsTerm.trim()) {
+    course.statsTerm = item.statsTerm.trim();
+  }
+  return course;
 }
 
 function normalizeUniqueCourses(items) {
