@@ -68,16 +68,16 @@ describe("tarjetas desplegables", () => {
       onChange: vi.fn(),
     };
     let tree = renderComponent(HistoryCard, props);
-    expect(disclosureButton(tree, "Historial previo").props["aria-expanded"]).toBe(true);
+    expect(disclosureButton(tree, "CRAEST actual").props["aria-expanded"]).toBe(true);
 
     hookHarness.states = [];
     props.hasCourses = true;
     tree = renderComponent(HistoryCard, props);
-    expect(disclosureButton(tree, "Historial previo").props["aria-expanded"]).toBe(false);
-    expect(textIn(tree)).toContain("Sin historial previo (partiendo desde cero)");
+    expect(disclosureButton(tree, "CRAEST actual").props["aria-expanded"]).toBe(false);
+    expect(textIn(tree)).toContain("Soy primer ciclo (partiendo desde cero)");
   });
 
-  it("contrae y despliega Historial previo sin perder ni los valores ni el resumen", () => {
+  it("contrae y despliega CRAEST actual sin perder ni los valores ni el resumen", () => {
     const props = {
       history: { enabled: true, craest: 53.65, credits: 62.75 },
       hasCourses: true,
@@ -86,12 +86,12 @@ describe("tarjetas desplegables", () => {
     };
 
     let tree = renderComponent(HistoryCard, props);
-    let toggle = disclosureButton(tree, "Historial previo");
+    let toggle = disclosureButton(tree, "CRAEST actual");
     expect(toggle.props["aria-expanded"]).toBe(false);
 
     toggle.props.onClick();
     tree = renderComponent(HistoryCard, props);
-    toggle = disclosureButton(tree, "Historial previo");
+    toggle = disclosureButton(tree, "CRAEST actual");
     expect(toggle.props["aria-expanded"]).toBe(true);
 
     const craestInput = elementById(tree, "history-craest");
@@ -99,10 +99,10 @@ describe("tarjetas desplegables", () => {
     props.history = { ...props.history, craest: 54.25 };
     tree = renderComponent(HistoryCard, props);
 
-    toggle = disclosureButton(tree, "Historial previo");
+    toggle = disclosureButton(tree, "CRAEST actual");
     toggle.props.onClick();
     tree = renderComponent(HistoryCard, props);
-    toggle = disclosureButton(tree, "Historial previo");
+    toggle = disclosureButton(tree, "CRAEST actual");
 
     expect(toggle.props["aria-expanded"]).toBe(false);
     expect(textIn(tree)).toContain("CRAEst: 54.25 · 62.75 créditos");
@@ -110,7 +110,7 @@ describe("tarjetas desplegables", () => {
 
     toggle.props.onClick();
     tree = renderComponent(HistoryCard, props);
-    expect(disclosureButton(tree, "Historial previo").props["aria-expanded"]).toBe(true);
+    expect(disclosureButton(tree, "CRAEST actual").props["aria-expanded"]).toBe(true);
   });
 
   it("mantiene visible el resultado de la meta al contraer la tarjeta", () => {

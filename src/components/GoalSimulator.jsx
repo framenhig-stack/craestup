@@ -1,6 +1,15 @@
 import { useId, useState } from "react";
 import { isValidHistory, minimumGrade } from "../utils/calculations.js";
 import { parseDecimal } from "../utils/numbers.js";
+import { track } from "../utils/analytics.js";
+import StepBadge from "./StepBadge.jsx";
+
+const goalResultMap = {
+  cumplida: "feasible",
+  alcanzable: "feasible",
+  inalcanzable: "not_feasible",
+  incompleto: "incomplete",
+};
 
 const resultStyles = {
   cumplida: { label: "Meta cumplida", icon: "✓", color: "bg-sky-100 text-sky-800" },
@@ -91,7 +100,10 @@ export default function GoalSimulator({ courses, history = null }) {
           onClick={() => setIsExpanded(open => !open)}
           className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 motion-reduce:transition-none hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         >
-          <span>¿Qué nota necesito?</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <StepBadge step={3} />
+            <span>¿Qué nota necesito?</span>
+          </span>
           <span
             aria-hidden="true"
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
@@ -125,7 +137,14 @@ export default function GoalSimulator({ courses, history = null }) {
 
             <form className="mt-4 space-y-4" onSubmit={event => {
               event.preventDefault();
-              if (canCalculate) setHasSubmitted(true);
+              if (!canCalculate) return;
+              const simulatedCourses = courses.map(course =>
+                selectedSet.has(course.id) ? { ...course, status: "free" } : course
+              );
+              const outcome = minimumGrade(numericTarget, simulatedCourses, history);
+              const mappedResult = goalResultMap[outcome?.status];
+              setHasSubmitted(true);
+              if (mappedResult) track("goal_simulated", { result: mappedResult });
             }}>
               <label htmlFor="goal-target" className="block text-sm font-medium text-slate-700">
                 Mi CRAEST objetivo
@@ -221,7 +240,7 @@ export default function GoalSimulator({ courses, history = null }) {
           {result.status === "incompleto" && (
             <p className="mt-1 text-sm">
               {historyInvalid
-                ? "Completa o corrige tu historial previo (CRAEst previo y créditos históricos positivos)."
+                ? "Completa o corrige tu CRAEST actual (puntaje y créditos acumulados positivos)."
                 : incompleteNames.length > 0
                   ? `Revisa los datos (créditos, promedio, desviación y nota si no está seleccionado) de: ${incompleteNames.join(", ")}.`
                   : "Revisa los créditos, promedios y desviaciones de tus cursos, y las notas de los cursos que dejas sin seleccionar."}

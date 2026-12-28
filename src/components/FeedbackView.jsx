@@ -1,10 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { track } from "../utils/analytics.js";
 
 const categories = [
   "Falta un curso",
   "Error en la app",
   "Idea o mejora",
 ];
+
+const feedbackCategoryMap = {
+  "Falta un curso": "missing_course",
+  "Error en la app": "app_error",
+  "Idea o mejora": "improvement",
+};
 
 const controlStyle = "mt-1 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600";
 const buttonStyle = "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
@@ -18,6 +25,10 @@ export default function FeedbackView({ onBack }) {
   const [formError, setFormError] = useState("");
   const messageError = messageTouched && message.trim().length < 10;
   const endpoint = import.meta.env.VITE_FEEDBACK_ENDPOINT?.trim();
+
+  useEffect(() => {
+    track("feedback_opened");
+  }, []);
 
   function updateMessage(value) {
     setMessage(value);
@@ -58,6 +69,8 @@ export default function FeedbackView({ onBack }) {
       });
 
       if (response.type === "opaque" || response.ok) {
+        const mappedCategory = feedbackCategoryMap[category];
+        if (mappedCategory) track("feedback_submitted", { category: mappedCategory });
         setStatus("success");
         setMessage("");
         setContact("");
