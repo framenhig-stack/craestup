@@ -13,6 +13,7 @@ const goalResultMap = {
 
 const EXIGENTE_DESDE = 15;
 const EMPTY_NOTICE = "Agrega al menos un curso o activa tu historial para simular.";
+const DEFAULT_SUMMARY = "Elige tu CRAEST objetivo y calcula la nota que necesitas";
 const isGradeValue = value => Number.isFinite(value) && value >= 0 && value <= 20;
 const targetFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
@@ -44,7 +45,7 @@ function resultHeadline(result, targetLabel) {
 }
 
 function collapsedSummaryFor({ result, validTarget, numericTarget }) {
-  if (!validTarget) return "Simula la nota mínima para alcanzar tu meta";
+  if (!validTarget) return DEFAULT_SUMMARY;
   const meta = `Meta ${targetFormat.format(numericTarget)}`;
   if (!result) return `Meta actual: ${targetFormat.format(numericTarget)}`;
   if (result.status === "cumplida") return `${meta} · ya la cumples`;
@@ -149,7 +150,7 @@ export default function GoalSimulator({ courses, history = null, summary = null 
   }
 
   return (
-    <section aria-labelledby="goal-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-start-2 lg:row-start-2 lg:p-6">
+    <section aria-labelledby="goal-title" className="min-w-0 rounded-2xl border border-slate-200 bg-card p-4 shadow-sm lg:col-start-2 lg:row-start-2 lg:p-6">
       <h2 id="goal-title" className="text-lg font-semibold text-slate-900">
         <button
           type="button"
@@ -160,14 +161,14 @@ export default function GoalSimulator({ courses, history = null, summary = null 
         >
           <span className="flex min-w-0 items-center gap-2">
             <StepBadge step={3} />
-            <span>¿Qué nota necesito?</span>
+            <span>¿Qué CRAEST quiero?</span>
           </span>
           <span
             aria-hidden="true"
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
               isExpanded
                 ? "border-indigo-200 bg-indigo-50 text-indigo-800"
-                : "border-slate-300 bg-white text-slate-700"
+                : "border-slate-300 bg-card text-slate-700"
             }`}
           >
             <span className={`text-base leading-none transition-transform duration-200 motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}`}>
@@ -192,7 +193,7 @@ export default function GoalSimulator({ courses, history = null, summary = null 
         <div className="min-h-0 overflow-hidden">
           <div className="pt-4">
             <p className="text-sm text-slate-600">
-              Sigue los pasos: define tu meta, elige cursos si quieres simularlos y revisa el resultado.
+              Escribe el CRAEST que quieres alcanzar y elige los cursos que quieres simular.
             </p>
 
             <form className="mt-4 space-y-5" onSubmit={event => {
@@ -207,7 +208,7 @@ export default function GoalSimulator({ courses, history = null, summary = null 
                   <h3 className="text-sm font-semibold text-slate-900">Tu meta</h3>
                 </div>
                 <label htmlFor="goal-target" className="block text-sm font-medium text-slate-700">
-                  Mi CRAEST objetivo
+                  CRAEST que quiero alcanzar
                   <input id="goal-target" type="text" inputMode="decimal" placeholder="Ej. 61"
                     value={target} onChange={event => setTarget(event.target.value)}
                     aria-invalid={targetInvalid}
@@ -254,7 +255,7 @@ export default function GoalSimulator({ courses, history = null, summary = null 
                   aria-expanded={courseSelectorOpen}
                   aria-controls={selectorId}
                   onClick={() => setCourseSelectorOpen(open => !open)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm font-medium text-slate-800 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-slate-300 bg-card px-3 py-2 text-left text-sm font-medium text-slate-800 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                 >
                   <span>
                     Elige qué cursos quieres simular (opcional)

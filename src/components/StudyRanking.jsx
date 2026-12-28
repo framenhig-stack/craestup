@@ -77,7 +77,7 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
   }, [ranked.length]);
 
   return (
-    <section aria-labelledby="ranking-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-start-2 lg:row-start-3 lg:p-6">
+    <section aria-labelledby="ranking-title" className="min-w-0 rounded-xl border border-slate-200 bg-card p-4 shadow-sm lg:col-start-2 lg:row-start-3 lg:p-6">
       <h2 id="ranking-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-900">
         <StepBadge step={4} />
         <span>¿Dónde conviene estudiar más?</span>

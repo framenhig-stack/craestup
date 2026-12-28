@@ -3,7 +3,7 @@ import { isValidHistory } from "../utils/calculations.js";
 import { parseDecimal } from "../utils/numbers.js";
 import StepBadge from "./StepBadge.jsx";
 
-const inputStyle = "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none";
+const inputStyle = "min-h-11 w-full rounded-lg border border-slate-200 bg-card px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none";
 const historyNumberFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
 const historyFields = [
@@ -37,7 +37,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
       : "Completa tu CRAEST actual y créditos acumulados";
 
   return (
-    <section aria-labelledby="history-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <section aria-labelledby="history-title" className="min-w-0 rounded-2xl border border-slate-200 bg-card p-4 shadow-sm sm:p-6">
       <h2 id="history-title" className="text-lg font-semibold text-slate-900">
         <button
           type="button"
@@ -55,7 +55,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
               isExpanded
                 ? "border-indigo-200 bg-indigo-50 text-indigo-800"
-                : "border-slate-300 bg-white text-slate-700"
+                : "border-slate-300 bg-card text-slate-700"
             }`}
           >
             <span className={`text-base leading-none transition-transform duration-200 motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}`}>
@@ -92,7 +92,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
                 className={`min-h-11 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none ${
                   !history.enabled
                     ? "border-indigo-200 bg-indigo-50 text-indigo-800"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    : "border-slate-300 bg-card text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 Soy primer ciclo
@@ -105,7 +105,7 @@ export default function HistoryCard({ history, hasCourses = false, onToggle, onC
                 className={`min-h-11 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none ${
                   history.enabled
                     ? "border-indigo-200 bg-indigo-50 text-indigo-800"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    : "border-slate-300 bg-card text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 Tengo CRAEST actual
