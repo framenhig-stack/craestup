@@ -42,6 +42,10 @@ export default function CourseCard({
 }) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [drafts, setDrafts] = useState({});
+  const hasAllAdvancedValues = ["credits", "mean", "sd"].every(
+    key => course[key] !== null && course[key] !== undefined && Number.isFinite(course[key])
+  );
+  const [showAdvanced, setShowAdvanced] = useState(() => !hasAllAdvancedValues);
   const removeButton = useRef(null);
   const cancelButton = useRef(null);
 
@@ -67,6 +71,51 @@ export default function CourseCard({
   const status = statusBadges[hasValidationError ? "error" : isIncomplete ? "incomplete" : "complete"];
   const hasCredits = Number.isFinite(course.credits);
   const hasGrade = Number.isFinite(course.grade);
+  const hasAdvancedError = ["credits", "mean", "sd"].some(key => {
+    const field = numericFields.find(item => item.key === key);
+    return isInvalidValue(course[key], field) || hasInvalidText(key);
+  });
+  const isAdvancedOpen = showAdvanced || !hasAllAdvancedValues || hasAdvancedError;
+  const gradeField = numericFields.find(field => field.key === "grade");
+  const advancedFields = numericFields.filter(field => field.key !== "grade");
+
+  function renderNumericField(field) {
+    const { key, label, min, max, positive } = field;
+    const value = course[key];
+    const draft = drafts[key];
+    const invalidText = hasInvalidText(key);
+    const invalid = invalidText || isInvalidValue(value, field);
+    const id = `${course.id}-${key}`;
+    const helpText = invalid
+      ? invalidText ? "Ingresa un número válido." : positive ? "Debe ser mayor que cero." : max === undefined ? "Debe ser mayor o igual a cero." : "Debe estar entre 0 y 20."
+      : key === "mean" ? "Nota promedio del grupo. Consulta las estadísticas del curso." : key === "sd" ? "Cuánto varían las notas del grupo. Consulta las estadísticas del curso." : "";
+    return (
+      <label key={key} htmlFor={id} className="min-w-0 text-sm font-medium text-slate-700">
+        {label}
+        <input
+          id={id}
+          className={`mt-1 tabular-nums ${inputStyle} ${invalid ? "border-rose-700" : ""}`}
+          type="text"
+          inputMode="decimal"
+          placeholder="Sin dato"
+          value={draft ?? value ?? ""}
+          aria-invalid={invalid}
+          aria-describedby={helpText ? `${id}-help` : undefined}
+          onChange={(event) => {
+            const raw = event.target.value;
+            setDrafts(previous => ({ ...previous, [key]: raw }));
+            const { validText, number } = parseDecimal(raw);
+            onChange(course.id, key, validText ? number : null);
+          }}
+        />
+        {helpText && (
+          <span id={`${id}-help`} className={`mt-1 block text-xs ${invalid ? "text-rose-800" : "text-slate-600"}`}>
+            {helpText}
+          </span>
+        )}
+      </label>
+    );
+  }
 
   function cancelRemoval() {
     setConfirmRemove(false);
@@ -207,50 +256,46 @@ export default function CourseCard({
               </div>
             </div>
           )}
-          {course.statsTerm && (
-            <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
-              Promedio (μ) y desviación estándar (σ) precargados como referencia del ciclo {course.statsTerm}.
-              Son editables y no reemplazan a las estadísticas oficiales.
-            </p>
-          )}
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {numericFields.map(field => {
-              const { key, label, min, max, positive } = field;
-              const value = course[key];
-              const draft = drafts[key];
-              const invalidText = hasInvalidText(key);
-              const invalid = invalidText || isInvalidValue(value, field);
-              const id = `${course.id}-${key}`;
-              const helpText = invalid
-                ? invalidText ? "Ingresa un número válido." : positive ? "Debe ser mayor que cero." : max === undefined ? "Debe ser mayor o igual a cero." : "Debe estar entre 0 y 20."
-                : key === "mean" ? "Nota promedio del grupo. Consulta las estadísticas del curso." : key === "sd" ? "Cuánto varían las notas del grupo. Consulta las estadísticas del curso." : "";
-              return (
-                <label key={key} htmlFor={id} className="min-w-0 text-sm font-medium text-slate-700">
-                  {label}
-                  <input
-                    id={id}
-                    className={`mt-1 tabular-nums ${inputStyle} ${invalid ? "border-rose-700" : ""}`}
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="Sin dato"
-                    value={draft ?? value ?? ""}
-                    aria-invalid={invalid}
-                    aria-describedby={helpText ? `${id}-help` : undefined}
-                    onChange={(event) => {
-                      const raw = event.target.value;
-                      setDrafts(previous => ({ ...previous, [key]: raw }));
-                      const { validText, number } = parseDecimal(raw);
-                      onChange(course.id, key, validText ? number : null);
-                    }}
-                  />
-                  {helpText && (
-                    <span id={`${id}-help`} className={`mt-1 block text-xs ${invalid ? "text-rose-800" : "text-slate-600"}`}>
-                      {helpText}
-                    </span>
-                  )}
-                </label>
-              );
-            })}
+          <div className="mt-4">
+            {renderNumericField(gradeField)}
+          </div>
+          <div className="mt-4 border-t border-slate-200 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-slate-600 tabular-nums">
+                {hasAllAdvancedValues ? (
+                  <>
+                    {decimalFormat.format(course.credits)} cr. · μ {decimalFormat.format(course.mean)} · σ {decimalFormat.format(course.sd)}
+                    {course.statsTerm ? ` (ref. ${course.statsTerm})` : ""}
+                  </>
+                ) : (
+                  "Completa créditos, promedio (μ) y desviación estándar (σ)."
+                )}
+              </p>
+              {hasAllAdvancedValues && !hasAdvancedError && (
+                <button
+                  type="button"
+                  aria-expanded={isAdvancedOpen}
+                  aria-controls={`${course.id}-advanced`}
+                  onClick={() => setShowAdvanced(previous => !previous)}
+                  className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-card px-2.5 py-1 text-xs font-medium text-indigo-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                >
+                  {isAdvancedOpen ? "Ocultar datos" : "Editar datos"}
+                </button>
+              )}
+            </div>
+            {isAdvancedOpen && (
+              <div id={`${course.id}-advanced`} className="mt-3 space-y-3">
+                {course.statsTerm && (
+                  <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                    Promedio (μ) y desviación estándar (σ) precargados como referencia del ciclo {course.statsTerm}.
+                    Son editables y no reemplazan a las estadísticas oficiales.
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {advancedFields.map(renderNumericField)}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
