@@ -7,7 +7,7 @@ import {
   setAnalyticsOptOut,
 } from "../utils/analytics.js";
 
-const buttonStyle = "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-400 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-white";
+const buttonStyle = "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-400 bg-card px-4 py-2 text-sm font-semibold text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-card";
 
 export default function AnalyticsOptOut() {
   const [optOut, setOptOut] = useState(() => isAnalyticsOptOut());

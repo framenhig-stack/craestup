@@ -2,25 +2,56 @@ import { useEffect, useRef, useState } from "react";
 import Header from "./components/Header.jsx";
 import CraestSummary from "./components/CraestSummary.jsx";
 import HistoryCard from "./components/HistoryCard.jsx";
-import HowItWorks from "./components/HowItWorks.jsx";
+import HelpDialog from "./components/HelpDialog.jsx";
+import ReleaseNotice from "./components/ReleaseNotice.jsx";
 import CourseList from "./components/CourseList.jsx";
 import GoalSimulator from "./components/GoalSimulator.jsx";
-import StudyRanking from "./components/StudyRanking.jsx";
 import Footer from "./components/Footer.jsx";
 import FeedbackView from "./components/FeedbackView.jsx";
 import InfoView from "./components/InfoView.jsx";
 import { createCourse, createExampleCourses } from "./data/courses.js";
-import { craest, isValidHistory, rankByImpact } from "./utils/calculations.js";
+import { craest, rankByImpact } from "./utils/calculations.js";
 import { loadScenario, saveScenario } from "./utils/storage.js";
 import { track, trackOnce } from "./utils/analytics.js";
+import { applyTheme, getInitialTheme, getNextTheme, saveTheme } from "./utils/theme.js";
+import { hasSeenReleaseNotice, markReleaseNoticeSeen } from "./utils/releaseNotice.js";
 
 export default function App() {
   const [view, setView] = useState("calculator");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [theme, setTheme] = useState(getInitialTheme);
+  const [showReleaseNotice, setShowReleaseNotice] = useState(() => !hasSeenReleaseNotice());
   const previousViewRef = useRef(view);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [view]);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  function toggleTheme() {
+    const nextTheme = getNextTheme(theme);
+    saveTheme(nextTheme);
+    setTheme(nextTheme);
+  }
+
+  function handleOpenHelp() {
+    if (view !== "calculator") setView("calculator");
+    setHelpOpen(true);
+  }
+
+  function dismissReleaseNotice() {
+    markReleaseNoticeSeen();
+    setShowReleaseNotice(false);
+  }
+
+  function openChangelogFromNotice() {
+    markReleaseNoticeSeen();
+    setShowReleaseNotice(false);
+    setView("changelog");
+  }
 
   // Registra solo cambios de vista: el pageview inicial ya lo envía Umami.
   useEffect(() => {
@@ -60,6 +91,10 @@ export default function App() {
   useEffect(() => {
     if (scenarioCalculable) trackOnce("scenario_calculable");
   }, [scenarioCalculable]);
+
+  useEffect(() => {
+    if (ranking.entries.length > 0) trackOnce("ranking_viewed");
+  }, [ranking.entries.length]);
 
   function toggleHistory(enabled) {
     if (enabled && !history?.enabled) track("history_enabled");
@@ -120,9 +155,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-page font-sans text-text-primary">
-      <Header />
+      <Header onOpenHelp={handleOpenHelp} theme={theme} onToggleTheme={toggleTheme} />
       {view === "calculator" ? (
         <>
+          {showReleaseNotice && (
+            <ReleaseNotice
+              onDismiss={dismissReleaseNotice}
+              onOpenChangelog={openChangelogFromNotice}
+            />
+          )}
           <div role="status" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {saveFailed && (
               <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
@@ -134,23 +175,17 @@ export default function App() {
           <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
             <CraestSummary result={summary} history={history} />
             <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1 lg:row-span-3">
-              <HowItWorks hasCourses={courses.length > 0} />
               <HistoryCard history={history} hasCourses={courses.length > 0} onToggle={toggleHistory} onChange={updateHistory} />
               <CourseList
                 courses={courses}
+                ranking={ranking}
                 onAdd={addCourse}
                 onChange={updateCourse}
                 onRemove={removeCourse}
                 onLoadExample={loadExample}
               />
             </div>
-            <GoalSimulator courses={courses} history={history} />
-            <StudyRanking
-              entries={ranking.entries}
-              excluded={ranking.excluded}
-              incomplete={ranking.incomplete}
-              historyInvalid={Boolean(history?.enabled && !isValidHistory(history))}
-            />
+            <GoalSimulator courses={courses} history={history} summary={summary} />
           </main>
         </>
       ) : view === "feedback" ? (
@@ -163,6 +198,9 @@ export default function App() {
         />
       )}
       <Footer currentView={view} onNavigate={setView} />
+      {view === "calculator" && (
+        <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      )}
     </div>
   );
 }

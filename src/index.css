@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tokens semánticos del sistema visual CraestUp. */
+  /* Tokens semánticos del sistema visual CraestUp (tema claro). */
   --color-page: #F4F5FA;
   --color-card: #FFFFFF;
   --color-border-soft: #E2E5F0;
@@ -19,6 +19,8 @@
   --color-star-border: #FDE68A;
   --color-complete-surface: #E0F2FE;
   --color-complete-text: #0369A1;
+  --color-overlay: rgba(15, 23, 42, 0.6);
+  --color-danger: #BE123C;
 
   /* Paleta slate remapeada para conservar utilidades existentes con tokens de marca. */
   --color-slate-50: #F4F5FA;
@@ -59,6 +61,115 @@
   --color-sky-700: #0369A1;
   --color-sky-800: #0369A1;
   --color-sky-900: #0369A1;
+}
+
+/*
+ * Tema oscuro.
+ * Tailwind v4 compila las utilidades de color a `var(--color-...)`, así que basta
+ * con redefinir los mismos tokens bajo `.dark` para que todos los componentes
+ * existentes cambien sin duplicar clases. Las escalas se adaptan por rol:
+ * - slate se invierte (fondos suaves oscuros / textos claros).
+ * - indigo mantiene 600 como color de botón y vuelve claros 700-900 para textos.
+ * - amber, sky, rose y emerald pasan a superficies oscuras con texto claro.
+ */
+.dark {
+  color-scheme: dark;
+
+  --color-page: #0B1020;
+  --color-card: #141B2D;
+  --color-border-soft: #2A3552;
+  --color-text-primary: #F1F4FB;
+  --color-text-secondary: #A8B2CC;
+  --color-indigo-pro: #6366F1;
+  --color-indigo-light: #818CF8;
+  --color-indigo-hover: #4F46E5;
+  --color-indigo-surface: #1E2348;
+  --color-indigo-border: #3B4480;
+  --color-indigo-text: #C7D2FE;
+  --color-star-gold: #FBBF24;
+  --color-star-surface: #33270F;
+  --color-star-text: #FDE68A;
+  --color-star-border: #5C4418;
+  --color-complete-surface: #12344D;
+  --color-complete-text: #BAE6FD;
+  --color-overlay: rgba(2, 6, 23, 0.72);
+  --color-danger: #E11D48;
+
+  /* Slate invertido: superficies y bordes oscuros, textos claros. */
+  --color-slate-50: #1A2236;
+  --color-slate-100: #202A42;
+  --color-slate-200: #2A3552;
+  --color-slate-300: #3A4668;
+  --color-slate-400: #6E7B9C;
+  --color-slate-500: #8C97B4;
+  --color-slate-600: #A8B2CC;
+  --color-slate-700: #C4CCDE;
+  --color-slate-800: #DCE2EF;
+  --color-slate-900: #F1F4FB;
+
+  /* Indigo: superficies y bordes oscuros con acentos claros. */
+  --color-indigo-50: #1E2348;
+  --color-indigo-100: #262C5C;
+  --color-indigo-200: #3B4480;
+  --color-indigo-300: #5B66B8;
+  --color-indigo-400: #818CF8;
+  --color-indigo-500: #818CF8;
+  --color-indigo-600: #6366F1;
+  --color-indigo-700: #A5B4FC;
+  --color-indigo-800: #C7D2FE;
+  --color-indigo-900: #E0E7FF;
+
+  /* Ámbar: superficies cálidas oscuras y texto dorado legible. */
+  --color-amber-50: #33270F;
+  --color-amber-100: #3D2E11;
+  --color-amber-200: #7A5A1A;
+  --color-amber-300: #B47A1F;
+  --color-amber-400: #F59E0B;
+  --color-amber-500: #FBBF24;
+  --color-amber-700: #F5C451;
+  --color-amber-800: #FCD34D;
+  --color-amber-900: #FDE68A;
+
+  /* Sky: estado completo. */
+  --color-sky-50: #0E2A3F;
+  --color-sky-100: #12344D;
+  --color-sky-200: #1F5375;
+  --color-sky-700: #7DD3FC;
+  --color-sky-800: #7DD3FC;
+  --color-sky-900: #BAE6FD;
+
+  /* Rose: errores y acciones destructivas. */
+  --color-rose-50: #3A1A22;
+  --color-rose-100: #4A1F2B;
+  --color-rose-200: #7A2A3B;
+  --color-rose-300: #9F3A50;
+  --color-rose-700: #FB7185;
+  --color-rose-800: #FDA4AF;
+  --color-rose-900: #FECDD3;
+
+  /* Emerald: meta cumplida. */
+  --color-emerald-50: #0E2E25;
+  --color-emerald-100: #123A2E;
+  --color-emerald-200: #1E5A46;
+  --color-emerald-700: #6EE7B7;
+  --color-emerald-800: #6EE7B7;
+  --color-emerald-900: #A7F3D0;
+}
+
+html {
+  color-scheme: light;
+  background-color: var(--color-page);
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-text-primary);
+}
+
+/* Los anillos de foco usan el color de la superficie (tarjeta) en lugar de blanco. */
+.dark,
+.dark * {
+  --tw-ring-offset-color: var(--color-card);
 }
 
 @media (width < 64rem) {

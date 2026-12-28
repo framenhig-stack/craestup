@@ -119,7 +119,7 @@ describe("tarjetas desplegables", () => {
       history: null,
     };
     let tree = renderComponent(GoalSimulator, props);
-    let toggle = disclosureButton(tree, "¿Qué nota necesito?");
+    let toggle = disclosureButton(tree, "¿Qué CRAEST quiero?");
     expect(toggle.props["aria-expanded"]).toBe(false);
 
     toggle.props.onClick();
@@ -128,42 +128,42 @@ describe("tarjetas desplegables", () => {
     tree = renderComponent(GoalSimulator, props);
     elementsIn(tree).find(element => element.type === "form").props.onSubmit({ preventDefault: vi.fn() });
     tree = renderComponent(GoalSimulator, props);
-    toggle = disclosureButton(tree, "¿Qué nota necesito?");
+    toggle = disclosureButton(tree, "¿Qué CRAEST quiero?");
     toggle.props.onClick();
     tree = renderComponent(GoalSimulator, props);
 
-    expect(disclosureButton(tree, "¿Qué nota necesito?").props["aria-expanded"]).toBe(false);
+    expect(disclosureButton(tree, "¿Qué CRAEST quiero?").props["aria-expanded"]).toBe(false);
     expect(textIn(tree)).toContain("Con las notas ingresadas alcanzas tu objetivo.");
   });
 
-  it("contrae y despliega ¿Qué nota necesito? conservando la meta ingresada", () => {
+  it("contrae y despliega ¿Qué CRAEST quiero? conservando la meta ingresada", () => {
     const props = { courses: [], history: null };
     let tree = renderComponent(GoalSimulator, props);
-    let toggle = disclosureButton(tree, "¿Qué nota necesito?");
+    let toggle = disclosureButton(tree, "¿Qué CRAEST quiero?");
     expect(toggle.props["aria-expanded"]).toBe(true);
 
     toggle.props.onClick();
     tree = renderComponent(GoalSimulator, props);
-    toggle = disclosureButton(tree, "¿Qué nota necesito?");
+    toggle = disclosureButton(tree, "¿Qué CRAEST quiero?");
     expect(toggle.props["aria-expanded"]).toBe(false);
-    expect(textIn(tree)).toContain("Simula la nota mínima para alcanzar tu meta");
+    expect(textIn(tree)).toContain("Elige tu CRAEST objetivo y calcula la nota que necesitas");
 
     toggle.props.onClick();
     tree = renderComponent(GoalSimulator, props);
     const targetInput = elementById(tree, "goal-target");
     targetInput.props.onChange({ target: { value: "61" } });
     tree = renderComponent(GoalSimulator, props);
-    toggle = disclosureButton(tree, "¿Qué nota necesito?");
+    toggle = disclosureButton(tree, "¿Qué CRAEST quiero?");
     toggle.props.onClick();
     tree = renderComponent(GoalSimulator, props);
 
-    toggle = disclosureButton(tree, "¿Qué nota necesito?");
+    toggle = disclosureButton(tree, "¿Qué CRAEST quiero?");
     expect(toggle.props["aria-expanded"]).toBe(false);
     expect(textIn(tree)).toContain("Meta actual: 61");
     expect(elementById(tree, "goal-target").props.value).toBe("61");
 
     toggle.props.onClick();
     tree = renderComponent(GoalSimulator, props);
-    expect(disclosureButton(tree, "¿Qué nota necesito?").props["aria-expanded"]).toBe(true);
+    expect(disclosureButton(tree, "¿Qué CRAEST quiero?").props["aria-expanded"]).toBe(true);
   });
 });

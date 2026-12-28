@@ -80,7 +80,7 @@ describe("catálogo de cursos", () => {
   it("todo el catálogo real conserva sus campos y tiene un curriculum válido", () => {
     const expectedKeys = ["code", "credits", "curriculum", "cycle", "name"];
 
-    expect(pucpCatalog).toHaveLength(105);
+    expect(pucpCatalog).toHaveLength(129);
     for (const course of pucpCatalog) {
       expect(Object.keys(course).sort()).toEqual(expectedKeys);
       expect(typeof course.code).toBe("string");
@@ -98,7 +98,7 @@ describe("catálogo de cursos", () => {
       CATALOG_CYCLES.map(cycle => [cycle, filterCatalog(pucpCatalog, { cycle }).length]),
     );
 
-    expect(cycleCounts).toEqual({ 1: 14, 2: 27, 3: 32, 4: 32 });
+    expect(cycleCounts).toEqual({ 1: 16, 2: 30, 3: 42, 4: 41 });
     expect(codesOf(filterCatalog(pucpCatalog, { query: "etica y ciudadania" }))).toEqual(["1HUM02"]);
   });
 
@@ -107,10 +107,10 @@ describe("catálogo de cursos", () => {
     const nueva = filterCatalog(pucpCatalog, { curriculum: "nueva" });
     const antigua = filterCatalog(pucpCatalog, { curriculum: "antigua" });
 
-    expect(codesOf(all)).toHaveLength(105);
-    expect(new Set(codesOf(all)).size).toBe(105);
+    expect(codesOf(all)).toHaveLength(129);
+    expect(new Set(codesOf(all)).size).toBe(129);
     expect(codesOf(nueva)).toHaveLength(48);
-    expect(codesOf(antigua)).toHaveLength(57);
+    expect(codesOf(antigua)).toHaveLength(81);
     expect(codesOf(nueva).filter(code => codesOf(antigua).includes(code))).toEqual([]);
   });
 
@@ -137,7 +137,7 @@ describe("catálogo de cursos", () => {
         curriculum: "antigua",
       });
     }
-    expect(new Set(codes).size).toBe(105);
+    expect(new Set(codes).size).toBe(129);
   });
 
   it("incluye los electivos de humanidades 1 y 2 de la malla antigua sin duplicar los existentes", () => {
@@ -191,7 +191,7 @@ describe("catálogo de cursos", () => {
       expect(result.every(course => course.curriculum === "antigua")).toBe(true);
     }
 
-    expect(codesOf(filterCatalog(pucpCatalog, { group: ALL_ELECTIVE_GROUPS }))).toHaveLength(105);
+    expect(codesOf(filterCatalog(pucpCatalog, { group: ALL_ELECTIVE_GROUPS }))).toHaveLength(129);
     expect(electiveGroupOf("1MAT04")).toBeNull();
     expect(electiveGroupOf("1HUM02")).toBe("eh1");
     expect(electiveGroupOf("CDR121")).toBe("religion");
@@ -207,6 +207,25 @@ describe("catálogo de cursos", () => {
     expect(filterCatalog(pucpCatalog, { group: "eh1", curriculum: "nueva" })).toEqual([]);
     expect(filterCatalog(pucpCatalog, { group: "religion", cycle: 2 })).toEqual([]);
     expect(filterCatalog(pucpCatalog, { group: "eh2", query: "algebra" })).toEqual([]);
+  });
+
+  it("incluye los 24 cursos EEGGCC recuperados de las estadísticas 2026-2 en la malla antigua", () => {
+    const recovered = [
+      "1QUI06", "1QUI09", "1QUI08", "1QUI50", "IEE148", "1IEE08", "1IAS04", "1IAS03",
+      "1MAT10", "1ECH42", "MEC146", "1IND63", "1IND64", "1IEE05", "1MIN02", "1TEL01",
+      "1ING03", "1QUI13", "1QUI39", "1IAS02", "1ING16", "1IAS01", "1QUI03", "1QUI04",
+    ];
+    const byCode = code => pucpCatalog.find(course => course.code === code);
+
+    for (const code of recovered) {
+      const matches = pucpCatalog.filter(course => course.code === code);
+      expect(matches).toHaveLength(1);
+      expect(matches[0].curriculum).toBe("antigua");
+    }
+
+    // Créditos confirmados por el equipo del proyecto: ambos son 3.
+    expect(byCode("1IND63")).toMatchObject({ name: "Seguridad y ergonomía", credits: 3, cycle: 3, curriculum: "antigua" });
+    expect(byCode("1IND64")).toMatchObject({ name: "Mecánica para ingenieros", credits: 3, cycle: 3, curriculum: "antigua" });
   });
 
   it("clasifica los cursos reales según su plan y la corrección documentada AUD-01", () => {

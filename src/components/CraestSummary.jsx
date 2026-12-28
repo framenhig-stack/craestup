@@ -45,7 +45,7 @@ export default function CraestSummary({ result, history = null, isExample = fals
   return (
     <section
       aria-labelledby="craest-summary-title"
-      className="sticky top-0 z-10 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:static lg:col-start-2 lg:row-start-1 lg:p-6 lg:shadow-none"
+      className="sticky top-0 z-10 rounded-xl border border-slate-200 bg-card p-4 shadow-sm lg:static lg:col-start-2 lg:row-start-1 lg:p-6 lg:shadow-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id="craest-summary-title" className="text-sm font-medium text-slate-600">

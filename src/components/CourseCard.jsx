@@ -9,8 +9,13 @@ const numericFields = [
 ];
 
 const decimalFormat = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
+const impactFormat = new Intl.NumberFormat("es-PE", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "always",
+});
 
-const inputStyle = "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none";
+const inputStyle = "min-h-11 w-full rounded-lg border border-slate-200 bg-card px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none";
 const buttonStyle = "min-h-11 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
 
 const statusBadges = {
@@ -24,7 +29,17 @@ function isInvalidValue(value, { min, max, positive }) {
   return !Number.isFinite(value) || value < min || value > (max ?? Infinity) || (positive && value === 0);
 }
 
-export default function CourseCard({ course, index, isExpanded, onToggle, onChange, onRemove }) {
+export default function CourseCard({
+  course,
+  index,
+  isExpanded,
+  onToggle,
+  onChange,
+  onRemove,
+  impact = null,
+  isTopImpact = false,
+  excludedReason = null,
+}) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [drafts, setDrafts] = useState({});
   const removeButton = useRef(null);
@@ -66,7 +81,13 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
   return (
     <article
       aria-labelledby={summaryNameId}
-      className={`min-w-0 rounded-xl border bg-white shadow-sm ${isExpanded ? "border-indigo-200" : "border-slate-200"}`}
+      className={`min-w-0 rounded-xl border bg-card shadow-sm ${
+        isExpanded
+          ? `border-indigo-200 ${isTopImpact ? "ring-1 ring-amber-300" : ""}`
+          : isTopImpact
+            ? "border-amber-300 ring-1 ring-amber-200"
+            : "border-slate-200"
+      }`}
     >
       <h3 className="min-w-0">
         <button
@@ -110,12 +131,26 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
                 )}
               </span>
             </span>
+            {isTopImpact && (
+              <span className="mt-2 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5 shrink-0 text-amber-500">
+                  <path d="m12 2.5 2.9 5.88 6.49.94-4.7 4.58 1.11 6.47L12 17.31l-5.8 3.06 1.1-6.47-4.7-4.58 6.5-.94L12 2.5Z" />
+                </svg>
+                <span>Mayor impacto</span>
+                {Number.isFinite(impact) && (
+                  <>
+                    <span aria-hidden="true" className="text-amber-700">·</span>
+                    <span className="tabular-nums">{impactFormat.format(impact)} pts CRAEST</span>
+                  </>
+                )}
+              </span>
+            )}
           </span>
           <span
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
               isExpanded
                 ? "border-indigo-200 bg-indigo-50 text-indigo-700"
-                : "border-slate-300 bg-white text-slate-700"
+                : "border-slate-300 bg-card text-slate-700"
             }`}
           >
             <span className="sr-only">{isExpanded ? "Contraer detalles" : "Expandir detalles"}</span>
@@ -126,6 +161,17 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
 
       {isExpanded && (
         <div id={panelId} className="border-t border-slate-200 p-4 sm:p-6">
+          {!isTopImpact && Number.isFinite(impact) && (
+            <p className="mb-4 rounded-lg border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-xs text-indigo-900">
+              Impacto por +1 punto en la nota:{" "}
+              <span className="font-semibold tabular-nums">{impactFormat.format(impact)} pts CRAEST</span>.
+            </p>
+          )}
+          {excludedReason && (
+            <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              Este curso no participa en el ranking de impacto: {excludedReason}.
+            </p>
+          )}
           <div className="flex items-end gap-3">
             <label htmlFor={nameId} className="min-w-0 flex-1 text-sm font-medium text-slate-700">
               Nombre del curso
@@ -156,8 +202,8 @@ export default function CourseCard({ course, index, isExpanded, onToggle, onChan
             }}>
               <p className="text-sm text-rose-800">¿Eliminar este curso?</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" className={`${buttonStyle} bg-rose-800 text-white`} onClick={() => onRemove(course.id, index)}>Sí, eliminar</button>
-                <button ref={cancelButton} type="button" className={`${buttonStyle} bg-white text-slate-700`} onClick={cancelRemoval}>Cancelar</button>
+                <button type="button" className={`${buttonStyle} bg-danger text-white`} onClick={() => onRemove(course.id, index)}>Sí, eliminar</button>
+                <button ref={cancelButton} type="button" className={`${buttonStyle} bg-card text-slate-700`} onClick={cancelRemoval}>Cancelar</button>
               </div>
             </div>
           )}

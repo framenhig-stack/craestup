@@ -13,7 +13,7 @@ const feedbackCategoryMap = {
   "Idea o mejora": "improvement",
 };
 
-const controlStyle = "mt-1 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600";
+const controlStyle = "mt-1 min-h-11 w-full rounded-lg border border-slate-200 bg-card px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600";
 const buttonStyle = "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
 
 export default function FeedbackView({ onBack }) {
@@ -86,7 +86,7 @@ export default function FeedbackView({ onBack }) {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <section aria-labelledby="feedback-title" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <section aria-labelledby="feedback-title" className="rounded-xl border border-slate-200 bg-card p-4 shadow-sm sm:p-6">
         <h2 id="feedback-title" className="text-xl font-semibold text-slate-900">Comentarios y sugerencias</h2>
         <p className="mt-1 text-sm text-slate-600">
           Ayúdanos a mejorar CraestUp. No incluyas notas ni información académica personal.
@@ -107,7 +107,7 @@ export default function FeedbackView({ onBack }) {
                     className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
                       selected
                         ? "border-indigo-600 bg-indigo-600 text-white"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border-slate-300 bg-card text-slate-700 hover:bg-slate-50"
                     }`}
                   >
                     {option}
@@ -176,14 +176,14 @@ export default function FeedbackView({ onBack }) {
             <button
               type="button"
               onClick={onBack}
-              className={`${buttonStyle} border border-slate-400 bg-white text-slate-700 hover:bg-slate-50`}
+              className={`${buttonStyle} border border-slate-400 bg-card text-slate-700 hover:bg-slate-50`}
             >
               ← Volver a la calculadora
             </button>
             <button
               type="submit"
               disabled={status === "sending"}
-              className={`${buttonStyle} bg-indigo-600 text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md motion-reduce:transform-none disabled:translate-y-0 disabled:cursor-wait disabled:bg-slate-300 disabled:text-slate-700`}
+              className={`${buttonStyle} bg-indigo-600 text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-hover hover:shadow-md motion-reduce:transform-none disabled:translate-y-0 disabled:cursor-wait disabled:bg-slate-300 disabled:text-slate-700`}
             >
               {status === "sending" ? "Enviando…" : "Enviar comentario"}
             </button>
