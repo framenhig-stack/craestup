@@ -8,6 +8,52 @@ const impactFormat = new Intl.NumberFormat("es-PE", {
 
 const isSameImpact = (a, b) => Math.abs(a - b) < 1e-9;
 
+function ImpactBar({ course, isPriority, maxImpact }) {
+  const rawPct = maxImpact > 0 && course.impact > 0 ? (course.impact / maxImpact) * 100 : 0;
+  const hasBar = rawPct > 0;
+  return (
+    <div
+      className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100"
+      role="img"
+      aria-label={`Impacto relativo: ${Math.round(rawPct)}% del mayor impacto`}
+    >
+      {hasBar && (
+        <div
+          style={{ width: `${rawPct}%` }}
+          className={`h-full min-w-1.5 rounded-full transition-[width] duration-300 motion-reduce:transition-none ${isPriority ? "bg-amber-400" : "bg-indigo-500"}`}
+        />
+      )}
+    </div>
+  );
+}
+
+function RankingRow({ course, isPriority, tied, maxImpact }) {
+  return (
+    <li className={isPriority
+      ? "rounded-lg border border-amber-200 bg-amber-50 p-3"
+      : "rounded-lg border border-slate-200 p-3"}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          {isPriority && (
+            <p className="text-xs font-semibold text-amber-800">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="mr-1 inline h-3.5 w-3.5 text-amber-500">
+                <path d="m12 2.5 2.9 5.88 6.49.94-4.7 4.58 1.11 6.47L12 17.31l-5.8 3.06 1.1-6.47-4.7-4.58 6.5-.94L12 2.5Z" />
+              </svg>
+              Prioridad #1{tied ? " · empate" : ""} · Mayor impacto
+            </p>
+          )}
+          <p className="wrap-anywhere text-sm font-medium text-slate-900">{course.name}</p>
+        </div>
+        <span className={`shrink-0 text-right text-base font-semibold tabular-nums ${isPriority ? "text-amber-800" : "text-slate-900"}`}>
+          {impactFormat.format(course.impact)}
+          <span className="block text-xs font-medium">pts CRAEST</span>
+        </span>
+      </div>
+      <ImpactBar course={course} isPriority={isPriority} maxImpact={maxImpact} />
+    </li>
+  );
+}
+
 export default function StudyRanking({ entries, excluded = [], incomplete = false, historyInvalid = false, isExample = false }) {
   const [showOtherCourses, setShowOtherCourses] = useState(false);
   const otherCoursesId = useId();
@@ -17,12 +63,19 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
   const priorityCount = ranked.filter(course => isSameImpact(course.impact, highestImpact)).length;
   const tied = priorityCount > 1;
   const priorityCourses = ranked.slice(0, priorityCount);
-  const otherCourses = ranked.slice(priorityCount);
+  // Siempre mostramos al menos el top 3, incluyendo todos los empatados en el #1.
+  const visibleCount = Math.max(3, priorityCount);
+  const visibleCourses = ranked.slice(0, visibleCount);
+  const otherCourses = ranked.slice(visibleCount);
+  const maxImpact = Math.max(ranked[0]?.impact ?? 0, 0);
+  const topNames = priorityCourses.map(course => course.name).join(", ");
 
   return (
     <section aria-labelledby="ranking-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-start-2 lg:row-start-3 lg:p-6">
       <h2 id="ranking-title" className="text-lg font-semibold text-slate-900">¿Dónde conviene estudiar más?</h2>
-      <p className="mt-1 text-sm text-slate-600">Impacto en tu CRAEST al subir un punto en cada curso.</p>
+      <p className="mt-1 text-sm text-slate-600">
+        Impacto en tu CRAEST si subes 1 punto (de 0 a 20) en la nota de un curso.
+      </p>
       {isExample && <p className="mt-3 text-xs font-medium text-slate-600">Ciclo de ejemplo · datos ficticios</p>}
 
       {incomplete ? (
@@ -37,22 +90,28 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
         </p>
       ) : (
         <>
+          {topNames && (
+            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+              {priorityCount > 2 ? (
+                <>Tu mayor palanca: <span className="font-semibold">{priorityCount} cursos empatan en impacto</span></>
+              ) : (
+                <>
+                  Tu mayor palanca: <span className="wrap-anywhere font-semibold">{topNames}</span>
+                  {tied ? " (empate)" : ""}
+                </>
+              )}
+            </p>
+          )}
+
           <ol className="mt-4 space-y-2">
-            {priorityCourses.map(course => (
-              <li key={course.id} className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-amber-800">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="mr-1 inline h-3.5 w-3.5 text-amber-500">
-                      <path d="m12 2.5 2.9 5.88 6.49.94-4.7 4.58 1.11 6.47L12 17.31l-5.8 3.06 1.1-6.47-4.7-4.58 6.5-.94L12 2.5Z" />
-                    </svg>
-                    Prioridad #1{tied ? " · empate" : ""}
-                  </p>
-                  <p className="wrap-anywhere text-sm font-medium text-slate-900">{course.name}</p>
-                </div>
-                <span className="shrink-0 text-xl font-semibold tabular-nums text-amber-800">
-                  {impactFormat.format(course.impact)}
-                </span>
-              </li>
+            {visibleCourses.map(course => (
+              <RankingRow
+                key={course.id}
+                course={course}
+                isPriority={isSameImpact(course.impact, highestImpact)}
+                tied={tied}
+                maxImpact={maxImpact}
+              />
             ))}
           </ol>
 
@@ -77,14 +136,15 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
                 className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${showOtherCourses ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
               >
                 <div className="min-h-0 overflow-hidden">
-                  <ol start={priorityCount + 1} className="space-y-2 pt-2">
+                  <ol start={visibleCount + 1} className="space-y-2 pt-2">
                     {otherCourses.map(course => (
-                      <li key={course.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 transition-colors duration-150 motion-reduce:transition-none">
-                        <p className="min-w-0 wrap-anywhere text-sm font-medium text-slate-900">{course.name}</p>
-                        <span className="shrink-0 text-xl font-semibold tabular-nums text-slate-900">
-                          {impactFormat.format(course.impact)}
-                        </span>
-                      </li>
+                      <RankingRow
+                        key={course.id}
+                        course={course}
+                        isPriority={false}
+                        tied={tied}
+                        maxImpact={maxImpact}
+                      />
                     ))}
                   </ol>
                 </div>

@@ -112,7 +112,7 @@ export default function App() {
                 onLoadExample={loadExample}
               />
             </div>
-            <GoalSimulator courses={courses} history={history} />
+            <GoalSimulator courses={courses} history={history} summary={summary} />
             <StudyRanking
               entries={ranking.entries}
               excluded={ranking.excluded}
