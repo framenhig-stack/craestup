@@ -1,10 +1,19 @@
+import AnalyticsOptOut from "./AnalyticsOptOut.jsx";
+
 const sectionContent = {
   changelog: {
     title: "Novedades",
     content: (
       <div className="space-y-5">
         <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 className="font-semibold text-slate-900">v1.1.0 <span className="text-sm font-medium text-indigo-700">(actual)</span></h3>
+          <h3 className="font-semibold text-slate-900">v1.2.0 <span className="text-sm font-medium text-indigo-700">(actual)</span></h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-700">
+            <li>Métricas anónimas de uso con Umami Cloud, sin notas ni datos académicos.</li>
+            <li>Opción para desactivar las métricas en este navegador desde Privacidad, respetando Do Not Track.</li>
+          </ul>
+        </article>
+        <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h3 className="font-semibold text-slate-900">v1.1.0</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-700">
             <li>Interfaz simplificada con secciones desplegables para metas y ranking.</li>
             <li>Catálogo de EEGGCC ampliado, incluyendo electivos de la malla Plan 2026.</li>
@@ -24,24 +33,35 @@ const sectionContent = {
   privacy: {
     title: "Privacidad",
     content: (
-      <ul className="list-disc space-y-4 pl-5 text-sm leading-6 text-slate-700">
-        <li>
-          <strong className="text-slate-900">Tus notas no salen de tu navegador.</strong>{" "}
-          El cálculo y el guardado del escenario ocurren localmente en <code className="rounded bg-slate-100 px-1">localStorage</code>.
-        </li>
-        <li>
-          <strong className="text-slate-900">Sin cuentas ni login.</strong>{" "}
-          No pedimos correo, código PUCP ni contraseñas para usar la calculadora.
-        </li>
-        <li>
-          <strong className="text-slate-900">Métricas anónimas.</strong>{" "}
-          Solo se mide el uso general de la app, si hubiera analítica activa, sin registrar notas ni historial académico.
-        </li>
-        <li>
-          <strong className="text-slate-900">Comentarios voluntarios.</strong>{" "}
-          Si decides enviar un comentario, solo se remiten la categoría y el mensaje que escribas, el contacto opcional y el nombre de la app; nunca se adjuntan cursos, notas ni historial.
-        </li>
-      </ul>
+      <div className="space-y-4">
+        <ul className="list-disc space-y-4 pl-5 text-sm leading-6 text-slate-700">
+          <li>
+            <strong className="text-slate-900">Tus notas no salen de tu navegador.</strong>{" "}
+            El cálculo y el guardado del escenario ocurren localmente en <code className="rounded bg-slate-100 px-1">localStorage</code>.
+          </li>
+          <li>
+            <strong className="text-slate-900">Sin cuentas ni login.</strong>{" "}
+            No pedimos correo, código PUCP ni contraseñas para usar la calculadora.
+          </li>
+          <li>
+            <strong className="text-slate-900">Métricas anónimas con Umami.</strong>{" "}
+            Usamos Umami Cloud para contar visitas y acciones anónimas (por ejemplo, agregar un curso o usar el simulador), sin cookies y sin enviar notas, nombres de cursos, historial ni contacto. Umami Cloud registra además métricas técnicas agregadas (página y referrer, navegador, dispositivo y país aproximado); consulta su{" "}
+            <a
+              href="https://umami.is/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            >
+              política de privacidad
+            </a>. El script solo se carga en el sitio publicado y respeta la señal Do Not Track de tu navegador.
+          </li>
+          <li>
+            <strong className="text-slate-900">Comentarios voluntarios.</strong>{" "}
+            Si decides enviar un comentario, solo se remiten la categoría y el mensaje que escribas, el contacto opcional y el nombre de la app; nunca se adjuntan cursos, notas ni historial.
+          </li>
+        </ul>
+        <AnalyticsOptOut />
+      </div>
     ),
   },
   about: {

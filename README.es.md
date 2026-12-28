@@ -38,13 +38,15 @@ Para un curso con nota `n`, promedio `μ` y desviación estándar positiva `σ`,
 - `src/components/CourseCatalogPicker.jsx`: búsqueda, filtros de ciclo/malla, selección del catálogo e ingreso manual.
 - `src/components/GoalSimulator.jsx`: entrada de la meta y simulación de nota mínima.
 - `src/components/StudyRanking.jsx`: ranking de impacto por punto y explicación de cursos excluidos.
+- `src/components/AnalyticsOptOut.jsx`: control por navegador para activar o desactivar las métricas anónimas desde la vista Privacidad.
 - `src/data/courses.js`: crea cursos vacíos con datos ausentes explícitos y ejemplos ficticios.
 - `src/data/pucpCatalog.json`: catálogo local de EEGGCC; conserva código, nombre, créditos y ciclo, y añade clasificación curricular.
 - `src/utils/calculations.js`: motor matemático puro para estandarización, promedio ponderado, impacto, ranking y nota mínima.
 - `src/utils/numbers.js`: interpreta entradas decimales con punto o coma y mantiene vacío como `null`.
 - `src/utils/storage.js`: carga, normaliza y guarda cursos e historial en `localStorage`; admite la migración del formato anterior.
 - `src/utils/catalog.js`: normaliza texto y filtra el catálogo por malla, ciclo y búsqueda.
-- `*.test.js` junto a los módulos: pruebas automatizadas de cálculos, almacenamiento, números, creación de cursos y catálogo.
+- `src/utils/analytics.js`: capa opcional de analítica anónima (script de Umami Cloud, lista blanca de eventos, opt-out y Do Not Track).
+- `*.test.js` junto a los módulos: pruebas automatizadas de cálculos, almacenamiento, números, creación de cursos, catálogo y analítica.
 - `index.html`, `src/index.css` y `vite.config.js`: documento HTML, estilos globales y configuración de Vite/Tailwind.
 
 ## Decisiones de diseño
@@ -52,6 +54,14 @@ Para un curso con nota `n`, promedio `μ` y desviación estándar positiva `σ`,
 Se eligió React para organizar la interfaz en componentes y mantener el estado de cursos e historial en un único escenario. Vite ofrece un servidor local y compilación de producción rápidos; Tailwind CSS permite mantener estilos consistentes y adaptar la interfaz a pantallas pequeñas sin agregar una biblioteca de componentes. La aplicación es completamente frontend: para este prototipo, `localStorage` evita exigir backend, cuentas o una base de datos. Como contrapartida, los datos quedan limitados al navegador y dispositivo actuales.
 
 El motor se separó de la interfaz para poder probar las reglas matemáticas con datos directos y reducir la posibilidad de que una actualización visual altere los cálculos. `fraction.js` ayuda a conservar comparaciones decimales precisas —por ejemplo, al determinar si se alcanza una meta— en vez de depender únicamente de aproximaciones de punto flotante. El ranking estima el aumento del CRAEST por un punto adicional a partir de créditos, desviación estándar y créditos totales; excluye los cursos que no cumplen los requisitos para esa comparación y explica las razones. El catálogo incluye mallas como clasificación explícita, no deduce equivalencias solo porque dos cursos tengan nombres parecidos. Vitest permite ejecutar las pruebas del motor, almacenamiento y utilidades sin iniciar la aplicación completa.
+
+## Analítica anónima
+
+El sitio publicado usa [Umami Cloud](https://umami.is) para contar el uso anónimo de la app. El ID del sitio se configura al compilar mediante la variable de entorno `VITE_ANALYTICS_WEBSITE_ID` (ver `.env.example`); es un identificador público, no un secreto. Si la variable falta, o fuera de builds de producción, la analítica queda completamente desactivada y la app funciona igual.
+
+Solo se envían eventos anónimos de una lista blanca cerrada: cambio de vista, carga del ejemplo, apertura del catálogo, alta de curso (catálogo o manual), activación del historial previo, primer curso con todos los datos numéricos completos (créditos, nota, μ y σ > 0), escenario calculable, simulación de meta (alcanzable, no alcanzable o incompleta), visualización del ranking y apertura o envío de comentarios (solo categoría). Nunca se envían notas, promedios, desviaciones, créditos, nombres de cursos, mensajes, contacto, historial ni texto libre, y Umami no usa cookies. Umami Cloud registra además métricas técnicas agregadas (página y referrer, navegador, dispositivo y país aproximado); consulta la [política de privacidad de Umami](https://umami.is/privacy).
+
+La vista Privacidad incluye un botón por navegador para desactivar las métricas (se guarda en `localStorage` con la clave `craestup.analytics.optout`), y el script se carga respetando Do Not Track. Si el navegador bloquea la analítica o el script falla, la aplicación sigue funcionando con normalidad.
 
 ## Ejecutar en local
 

@@ -18,6 +18,7 @@ vi.mock("react", async importOriginal => {
       return [hookHarness.states[index], setState];
     },
     useId: () => "test-id",
+    useEffect: () => {},
   };
 });
 

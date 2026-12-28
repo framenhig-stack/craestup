@@ -1,4 +1,6 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { trackOnce } from "../utils/analytics.js";
+import StepBadge from "./StepBadge.jsx";
 
 const impactFormat = new Intl.NumberFormat("es-PE", {
   minimumFractionDigits: 2,
@@ -70,9 +72,16 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
   const maxImpact = Math.max(ranked[0]?.impact ?? 0, 0);
   const topNames = priorityCourses.map(course => course.name).join(", ");
 
+  useEffect(() => {
+    if (ranked.length > 0) trackOnce("ranking_viewed");
+  }, [ranked.length]);
+
   return (
     <section aria-labelledby="ranking-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-start-2 lg:row-start-3 lg:p-6">
-      <h2 id="ranking-title" className="text-lg font-semibold text-slate-900">¿Dónde conviene estudiar más?</h2>
+      <h2 id="ranking-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-900">
+        <StepBadge step={4} />
+        <span>¿Dónde conviene estudiar más?</span>
+      </h2>
       <p className="mt-1 text-sm text-slate-600">
         Impacto en tu CRAEST si subes 1 punto (de 0 a 20) en la nota de un curso.
       </p>
@@ -81,7 +90,7 @@ export default function StudyRanking({ entries, excluded = [], incomplete = fals
       {incomplete ? (
         <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
           {historyInvalid
-            ? "Completa o corrige tu historial previo (CRAEst previo y créditos históricos positivos) para calcular el impacto exacto."
+            ? "Completa o corrige tu CRAEST actual (puntaje y créditos acumulados positivos) para calcular el impacto exacto."
             : "Completa los datos de todos tus cursos para calcular el impacto exacto de cada uno."}
         </p>
       ) : ranked.length === 0 ? (

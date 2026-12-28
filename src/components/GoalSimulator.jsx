@@ -1,6 +1,15 @@
 import { useId, useState } from "react";
 import { craest, isValidHistory, minimumGrade } from "../utils/calculations.js";
 import { parseDecimal } from "../utils/numbers.js";
+import { track } from "../utils/analytics.js";
+import StepBadge from "./StepBadge.jsx";
+
+const goalResultMap = {
+  cumplida: "feasible",
+  alcanzable: "feasible",
+  inalcanzable: "not_feasible",
+  incompleto: "incomplete",
+};
 
 const EXIGENTE_DESDE = 15;
 const EMPTY_NOTICE = "Agrega al menos un curso o activa tu historial para simular.";
@@ -46,17 +55,6 @@ function collapsedSummaryFor({ result, validTarget, numericTarget }) {
   }
   if (result.status === "inalcanzable") return `${meta} · fuera de rango`;
   return `${meta} · faltan datos`;
-}
-
-function StepBadge({ children }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold tabular-nums text-white"
-    >
-      {children}
-    </span>
-  );
 }
 
 function findIncompleteCourses(courses, selectedSet) {
@@ -160,7 +158,10 @@ export default function GoalSimulator({ courses, history = null, summary = null 
           onClick={() => setIsExpanded(open => !open)}
           className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 motion-reduce:transition-none hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         >
-          <span>¿Qué nota necesito?</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <StepBadge step={3} />
+            <span>¿Qué nota necesito?</span>
+          </span>
           <span
             aria-hidden="true"
             className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 motion-reduce:transition-none ${
@@ -196,10 +197,13 @@ export default function GoalSimulator({ courses, history = null, summary = null 
 
             <form className="mt-4 space-y-5" onSubmit={event => {
               event.preventDefault();
+              if (!canCalculate) return;
+              const mappedResult = goalResultMap[result?.status];
+              if (mappedResult) track("goal_simulated", { result: mappedResult });
             }}>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <StepBadge>1</StepBadge>
+                  <StepBadge step={1} />
                   <h3 className="text-sm font-semibold text-slate-900">Tu meta</h3>
                 </div>
                 <label htmlFor="goal-target" className="block text-sm font-medium text-slate-700">
@@ -242,7 +246,7 @@ export default function GoalSimulator({ courses, history = null, summary = null 
               <fieldset className="min-w-0 space-y-2">
                 <legend className="sr-only">Cursos a simular</legend>
                 <div className="flex items-center gap-2">
-                  <StepBadge>2</StepBadge>
+                  <StepBadge step={2} />
                   <span className="text-sm font-semibold text-slate-900">Cursos a simular (opcional)</span>
                 </div>
                 <button
@@ -298,7 +302,7 @@ export default function GoalSimulator({ courses, history = null, summary = null 
 
             <div className="mt-5">
               <div className="mb-2 flex items-center gap-2">
-                <StepBadge>3</StepBadge>
+                <StepBadge step={3} />
                 <h3 className="text-sm font-semibold text-slate-900">Resultado</h3>
               </div>
               <p aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</p>
@@ -331,7 +335,7 @@ export default function GoalSimulator({ courses, history = null, summary = null 
                   {result.status === "incompleto" && (
                     <p className="mt-1 text-sm">
                       {historyInvalid
-                        ? "Completa o corrige tu historial previo (CRAEst previo y créditos históricos positivos)."
+                        ? "Completa o corrige tu CRAEST actual (puntaje y créditos acumulados positivos)."
                         : incompleteNames.length > 0
                           ? `Revisa los datos (créditos, promedio, desviación y nota si no está seleccionado) de: ${incompleteNames.join(", ")}.`
                           : "Revisa los créditos, promedios y desviaciones de tus cursos, y las notas de los cursos que dejas sin seleccionar."}

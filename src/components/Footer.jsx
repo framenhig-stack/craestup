@@ -14,7 +14,7 @@ export default function Footer({ currentView = APP_VIEWS.calculator, onNavigate 
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
         <BrandLogo size={28} showWordmark={true} className="text-sm font-semibold" />
         <p className="text-xs leading-5 text-slate-600 sm:text-sm">
-          Herramienta estudiantil no oficial de la PUCP. Tus notas se calculan y guardan solo en tu navegador; solo medimos uso anónimo de la app (sin notas ni datos personales).
+          Herramienta estudiantil no oficial de la PUCP. Tus notas se calculan y guardan solo en tu navegador; usamos métricas anónimas con Umami (sin notas ni datos académicos).
         </p>
         <nav aria-label="Información de CraestUp" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           {footerLinks.map(({ view, label }) => {
